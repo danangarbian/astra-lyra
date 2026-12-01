@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LYRA — Direktori Jurnal &amp; Riset Terpadu | LP2M ITB Asia Malang</title>
+  <link rel="icon" type="image/png" href="assets/lyra-favicon.png" />
+  <link rel="stylesheet" href="css/lyra.css" />
+</head>
+<body>
+  <header class="lyra-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <img src="assets/lyra-emblem.png" alt="Logo LYRA" class="brand-emblem" width="56" height="56" />
+          <div>
+            <h1 class="brand-title">LYRA <span class="brand-tag">Ekosistem ASTRA</span></h1>
+            <p class="brand-sub">Library of Yearly Research &amp; Accredited-journals — LP2M ITB Asia Malang</p>
+          </div>
+        </div>
+
+        <div id="authControls" class="auth-controls">
+          <span id="modeBadge" class="mode-pill mode-pill-public">Mode Terbuka Mahasiswa (SINTA 3 &amp; SINTA 4)</span>
+          <div id="lecturerIdentity" class="lecturer-identity" hidden>
+            <strong id="lecturerName"></strong>
+            <span id="lecturerMeta"></span>
+          </div>
+          <button type="button" id="openLoginBtn" class="btn btn-gold">🔐 Login Dosen (SSO ASTRA)</button>
+          <button type="button" id="logoutBtn" class="btn btn-outline-light" hidden>Keluar</button>
+        </div>
+      </div>
+
+      <div id="heroStats" class="hero-stats" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <main class="lyra-main">
+    <div class="container">
+      <div id="shardProgressWrap" class="shard-progress" hidden>
+        <div class="progress-track">
+          <div id="shardProgressBar" class="progress-fill"></div>
+        </div>
+        <p id="shardProgressText" class="progress-text">Memuat katalog...</p>
+      </div>
+
+      <section class="filter-panel" aria-label="Pencarian dan Filter Jurnal">
+        <div class="search-row">
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Cari judul jurnal, ISSN / E-ISSN, penerbit, afiliasi, atau bidang ilmu..."
+            autocomplete="off"
+          />
+          <button type="button" id="clearSearchBtn" class="btn btn-secondary">Bersihkan</button>
+        </div>
+
+        <!-- Filter Mode Mahasiswa (Hanya SINTA 3 & 4) -->
+        <div id="studentFilters" class="filter-grid">
+          <label class="filter-field">
+            <span>Peringkat SINTA</span>
+            <select id="filterSintaTier">
+              <option value="all">Semua (SINTA 3 &amp; 4)</option>
+              <option value="S3">SINTA 3 saja</option>
+              <option value="S4">SINTA 4 saja</option>
+            </select>
+          </label>
+          <label class="check-pill">
+            <input type="checkbox" id="filterDiamondOnly" />
+            <span>💎 Diamond OA (Bebas APC)</span>
+          </label>
+          <label class="check-pill">
+            <input type="checkbox" id="filterDoajOnly" />
+            <span>Terindeks DOAJ</span>
+          </label>
+          <label class="filter-field">
+            <span>Urutkan</span>
+            <select id="sortStudent">
+              <option value="rank_title">SINTA 3 → 4 &amp; Diamond OA</option>
+              <option value="review_fastest">Estimasi Review Tercepat</option>
+              <option value="title_az">Judul Jurnal A–Z</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Filter Mode Dosen Terverifikasi (Katalog Lengkap) -->
+        <div id="lecturerFilters" class="filter-grid" hidden>
+          <label class="filter-field">
+            <span>Cakupan Indeks</span>
+            <select id="filterIndexScope">
+              <option value="all">Semua Jurnal</option>
+              <option value="scopus_active">Scopus Aktif</option>
+              <option value="scopus_q1_q4">Scopus Q1–Q4</option>
+              <option value="scopus_discontinued">⚠️ Scopus Discontinued</option>
+              <option value="sinta_1_6">SINTA 1–6</option>
+              <option value="doaj">Terindeks DOAJ</option>
+              <option value="diamond_oa">💎 Diamond OA (Bebas APC)</option>
+              <option value="has_apc_review">Punya Info APC &amp; Estimasi Review</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Quartile Scopus</span>
+            <select id="filterQuartile">
+              <option value="all">Semua Quartile</option>
+              <option value="Q1">Q1</option>
+              <option value="Q2">Q2</option>
+              <option value="Q3">Q3</option>
+              <option value="Q4">Q4</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Peringkat SINTA</span>
+            <select id="filterSintaRank">
+              <option value="all">Semua SINTA</option>
+              <option value="S1">SINTA 1</option>
+              <option value="S2">SINTA 2</option>
+              <option value="S3">SINTA 3</option>
+              <option value="S4">SINTA 4</option>
+              <option value="S5">SINTA 5</option>
+              <option value="S6">SINTA 6</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Bidang Ilmu</span>
+            <select id="filterSubject">
+              <option value="all">Semua Bidang Ilmu</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Negara Penerbit</span>
+            <select id="filterCountry">
+              <option value="all">Semua Negara</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Urutkan</span>
+            <select id="sortLecturer">
+              <option value="enriched">Kualitas / Data Terlengkap</option>
+              <option value="sjr_desc">SJR Tertinggi</option>
+              <option value="citescore_desc">CiteScore Tertinggi</option>
+              <option value="hindex_desc">H-index Tertinggi</option>
+              <option value="review_asc">Review Tercepat</option>
+              <option value="apc_asc">APC Termurah</option>
+              <option value="title_az">Judul A–Z</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="filter-footer">
+          <p id="resultSummary" class="result-summary">Memuat katalog...</p>
+          <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Reset Filter</button>
+        </div>
+      </section>
+
+      <section id="catalogGrid" class="catalog-grid" aria-live="polite"></section>
+      <nav id="paginationBar" class="pagination-bar" aria-label="Navigasi Halaman Katalog"></nav>
+    </div>
+  </main>
+
+  <footer class="lyra-footer">
+    <div class="container">
+      LYRA Portal — LP2M Institut Teknologi dan Bisnis Asia Malang • Bagian dari Ekosistem ASTRA &amp; VEGA
+    </div>
+  </footer>
+
+  <!-- Modal Login Dosen (SSO ASTRA Ready) -->
+  <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle" hidden>
+    <div class="modal-card modal-sm">
+      <button type="button" id="closeLoginModalBtn" class="modal-close" aria-label="Tutup modal login">&times;</button>
+      <div class="login-brand">
+        <img src="assets/lyra-emblem.png" alt="Logo LYRA" class="login-emblem" width="76" height="76" />
+      </div>
+      <h2 id="loginModalTitle" class="login-title">Login Dosen ITB Asia Malang</h2>
+      <p class="login-desc">Masuk menggunakan akun dosen untuk membuka katalog penuh (Scopus Q1–Q4, status Discontinued, SINTA 1–6, APC, &amp; IKP).</p>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="loginNuptk">Username (NUPTK)</label>
+          <input type="text" id="loginNuptk" name="nuptk" required autocomplete="username" placeholder="Masukkan NUPTK Anda" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Kata Sandi</label>
+          <div class="password-wrap">
+            <input type="password" id="loginPassword" name="password" required autocomplete="current-password" placeholder="Masukkan kata sandi" />
+            <button type="button" id="togglePasswordBtn" class="btn btn-secondary">Tampilkan</button>
+          </div>
+        </div>
+        <div id="loginErrorBox" class="login-error" role="alert" hidden></div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-gold" style="width: 100%;">Masuk ke Katalog Dosen</button>
+      </form>
+
+      <p class="sso-note">Penggantian kata sandi akun dosen dikelola terpusat melalui NOVA / SSO ASTRA.</p>
+    </div>
+  </div>
+
+  <!-- Modal Detail Jurnal & Kalkulator Timeline -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" hidden>
+    <div class="modal-card modal-lg">
+      <button type="button" id="closeDetailModalBtn" class="modal-close" aria-label="Tutup detail jurnal">&times;</button>
+      <div id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

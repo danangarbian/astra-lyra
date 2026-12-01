@@ -1,0 +1,718 @@
+/**
+ * Main UI controller for LYRA Portal (ITB Asia Malang — ASTRA Ecosystem).
+ * Strictly XSS-safe via escapeHtml() and safeHref() on every dynamic DOM insertion.
+ */
+
+import { AstraAuthAdapter } from "./auth-adapter.js";
+import {
+  extractFilterFacets,
+  filterJournals,
+  isDiscontinued,
+  isInactiveScopus,
+  loadLecturerCatalog,
+  loadPublicSinta34,
+  paginate,
+  sortJournals,
+} from "./catalog.js";
+import { calculateTimeline, resolveJournalTimings, todayIsoDate } from "./timeline.js";
+
+const PAGE_SIZE = 24;
+
+export function escapeHtml(value) {
+  if (value === null || value === undefined) return "";
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/`/g, "&#96;");
+}
+
+export function safeHref(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.href;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function fmtNum(val, decimals = null) {
+  if (val === null || val === undefined || val === "") return "—";
+  const num = Number(val);
+  if (!Number.isFinite(num)) return escapeHtml(String(val));
+  if (decimals !== null) return num.toFixed(decimals);
+  return Number.isInteger(num) ? num.toLocaleString("id-ID") : num.toLocaleString("id-ID", { maximumFractionDigits: 3 });
+}
+
+function fmtApc(journal) {
+  if (journal.diamond_oa) return "Bebas APC (Diamond OA)";
+  if (journal.apc_info) return journal.apc_info;
+  if (journal.apc_idr != null) {
+    return journal.apc_idr === 0 ? "Rp 0" : `Rp ${Number(journal.apc_idr).toLocaleString("id-ID")}`;
+  }
+  return "Belum terdata";
+}
+
+function buildBadgesHtml(j) {
+  const badges = [];
+  if (j.quartile && ["Q1", "Q2", "Q3", "Q4"].includes(j.quartile)) {
+    badges.push(`<span class="badge badge-${escapeHtml(j.quartile.toLowerCase())}">${escapeHtml(j.quartile)}</span>`);
+  }
+  if (j.sinta_rank && /^S[1-6]$/.test(j.sinta_rank)) {
+    badges.push(`<span class="badge badge-${escapeHtml(j.sinta_rank.toLowerCase())}">SINTA ${escapeHtml(j.sinta_rank.slice(1))}</span>`);
+  }
+  if (isDiscontinued(j)) {
+    badges.push(`<span class="badge badge-discontinued">⚠ Discontinued</span>`);
+  } else if (isInactiveScopus(j)) {
+    badges.push(`<span class="badge badge-inactive">Scopus Inactive</span>`);
+  }
+  if (j.diamond_oa) {
+    badges.push(`<span class="badge badge-diamond">💎 Diamond OA</span>`);
+  } else if (j.doaj) {
+    badges.push(`<span class="badge badge-doaj">DOAJ</span>`);
+  }
+  return badges.join("");
+}
+
+const auth = new AstraAuthAdapter({
+  mode: "local_hash",
+  directoryUrl: "data/auth_directory.json",
+});
+
+const state = {
+  isLecturerMode: false,
+  allItems: [],
+  filteredItems: [],
+  page: 1,
+  searchTimer: null,
+  loadAbort: null,
+  meta: null,
+  activeJournal: null,
+  filters: {
+    query: "",
+    // Student filters
+    sintaTier: "all",
+    diamondOnly: false,
+    doajOnly: false,
+    studentSort: "rank_title",
+    // Lecturer filters
+    indexScope: "all",
+    quartile: "all",
+    sintaRank: "all",
+    subject: "all",
+    country: "all",
+    lecturerSort: "enriched",
+  },
+};
+
+const els = {};
+
+function cacheDom() {
+  const ids = [
+    "modeBadge",
+    "authControls",
+    "openLoginBtn",
+    "logoutBtn",
+    "lecturerIdentity",
+    "lecturerName",
+    "lecturerMeta",
+    "heroStats",
+    "shardProgressWrap",
+    "shardProgressBar",
+    "shardProgressText",
+    "searchInput",
+    "clearSearchBtn",
+    "studentFilters",
+    "lecturerFilters",
+    "filterSintaTier",
+    "filterDiamondOnly",
+    "filterDoajOnly",
+    "sortStudent",
+    "filterIndexScope",
+    "filterQuartile",
+    "filterSintaRank",
+    "filterSubject",
+    "filterCountry",
+    "sortLecturer",
+    "resetFiltersBtn",
+    "resultSummary",
+    "catalogGrid",
+    "paginationBar",
+    "loginModal",
+    "closeLoginModalBtn",
+    "loginForm",
+    "loginNuptk",
+    "loginPassword",
+    "togglePasswordBtn",
+    "loginErrorBox",
+    "loginSubmitBtn",
+    "detailModal",
+    "closeDetailModalBtn",
+    "detailModalBody",
+  ];
+  for (const id of ids) {
+    els[id] = document.getElementById(id);
+  }
+}
+
+function updateHeaderUi() {
+  const session = auth.getSession();
+  state.isLecturerMode = Boolean(session && auth.isAuthenticated());
+
+  if (state.isLecturerMode) {
+    els.modeBadge.className = "mode-pill mode-pill-lecturer";
+    els.modeBadge.textContent = "Mode Dosen Terverifikasi (Katalog Lengkap)";
+    els.openLoginBtn.hidden = true;
+    els.lecturerIdentity.hidden = false;
+    els.logoutBtn.hidden = false;
+    els.lecturerName.textContent = session.name;
+    els.lecturerMeta.textContent = [session.prodi, session.fakultas].filter(Boolean).join(" • ");
+    els.studentFilters.hidden = true;
+    els.lecturerFilters.hidden = false;
+  } else {
+    els.modeBadge.className = "mode-pill mode-pill-public";
+    els.modeBadge.textContent = "Mode Terbuka Mahasiswa (SINTA 3 & SINTA 4)";
+    els.openLoginBtn.hidden = false;
+    els.lecturerIdentity.hidden = true;
+    els.logoutBtn.hidden = true;
+    els.studentFilters.hidden = false;
+    els.lecturerFilters.hidden = true;
+  }
+}
+
+function renderHeroStats() {
+  if (!state.isLecturerMode) {
+    const total = state.allItems.length;
+    const s3 = state.allItems.filter((j) => j.sinta_rank === "S3").length;
+    const s4 = state.allItems.filter((j) => j.sinta_rank === "S4").length;
+    const diamond = state.allItems.filter((j) => j.diamond_oa).length;
+    els.heroStats.innerHTML = `
+      <div class="stat-chip"><span class="stat-val">${total.toLocaleString("id-ID")}</span><span class="stat-lbl">Jurnal SINTA 3 & 4</span></div>
+      <div class="stat-chip"><span class="stat-val">${s3.toLocaleString("id-ID")}</span><span class="stat-lbl">SINTA 3</span></div>
+      <div class="stat-chip"><span class="stat-val">${s4.toLocaleString("id-ID")}</span><span class="stat-lbl">SINTA 4</span></div>
+      <div class="stat-chip"><span class="stat-val">${diamond.toLocaleString("id-ID")}</span><span class="stat-lbl">Diamond OA</span></div>
+    `;
+    return;
+  }
+
+  const metaStats = state.meta?.stats;
+  const total = metaStats?.total_journals ?? state.allItems.length;
+  const scopus = metaStats?.scopus_count ?? state.allItems.filter((j) => j.scopus_source_id || j.quartile).length;
+  const disc = metaStats?.scopus_discontinued_count ?? state.allItems.filter(isDiscontinued).length;
+  const sinta = metaStats?.sinta_count ?? state.allItems.filter((j) => j.sinta_rank).length;
+  const diamond = metaStats?.diamond_oa_count ?? state.allItems.filter((j) => j.diamond_oa).length;
+
+  els.heroStats.innerHTML = `
+    <div class="stat-chip"><span class="stat-val">${Number(total).toLocaleString("id-ID")}</span><span class="stat-lbl">Total Jurnal</span></div>
+    <div class="stat-chip"><span class="stat-val">${Number(scopus).toLocaleString("id-ID")}</span><span class="stat-lbl">Scopus</span></div>
+    <div class="stat-chip stat-chip-danger"><span class="stat-val">${Number(disc).toLocaleString("id-ID")}</span><span class="stat-lbl">Discontinued</span></div>
+    <div class="stat-chip"><span class="stat-val">${Number(sinta).toLocaleString("id-ID")}</span><span class="stat-lbl">SINTA 1–6</span></div>
+    <div class="stat-chip"><span class="stat-val">${Number(diamond).toLocaleString("id-ID")}</span><span class="stat-lbl">Diamond OA</span></div>
+  `;
+}
+
+function populateDynamicFacets() {
+  if (!state.isLecturerMode) return;
+  const { countries, subjects } = extractFilterFacets(state.allItems);
+  const curSubject = state.filters.subject;
+  const curCountry = state.filters.country;
+
+  els.filterSubject.innerHTML =
+    `<option value="all">Semua Bidang Ilmu</option>` +
+    subjects.map((s) => `<option value="${escapeHtml(s.toLowerCase())}">${escapeHtml(s)}</option>`).join("");
+  if (curSubject !== "all") els.filterSubject.value = curSubject;
+
+  els.filterCountry.innerHTML =
+    `<option value="all">Semua Negara</option>` +
+    countries.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+  if (curCountry !== "all") els.filterCountry.value = curCountry;
+}
+
+function applyFiltersAndRender({ resetPage = false } = {}) {
+  if (resetPage) state.page = 1;
+  const sortKey = state.isLecturerMode ? state.filters.lecturerSort : state.filters.studentSort;
+  const filtered = filterJournals(state.allItems, state.filters, state.isLecturerMode);
+  state.filteredItems = sortJournals(filtered, sortKey, state.isLecturerMode);
+  renderCatalogView();
+}
+
+function renderCatalogView() {
+  const paged = paginate(state.filteredItems, state.page, PAGE_SIZE);
+  state.page = paged.page;
+
+  const startIdx = paged.total === 0 ? 0 : (paged.page - 1) * paged.pageSize + 1;
+  const endIdx = Math.min(paged.page * paged.pageSize, paged.total);
+  els.resultSummary.textContent =
+    paged.total === 0
+      ? "Tidak ada jurnal yang sesuai dengan kriteria pencarian."
+      : `Menampilkan ${startIdx.toLocaleString("id-ID")}–${endIdx.toLocaleString("id-ID")} dari ${paged.total.toLocaleString("id-ID")} jurnal (Halaman ${paged.page} / ${paged.totalPages})`;
+
+  if (paged.items.length === 0) {
+    els.catalogGrid.innerHTML = `
+      <div class="empty-state">
+        <p class="empty-title">Tidak ditemukan jurnal yang cocok</p>
+        <p class="empty-desc">Coba ubah kata kunci pencarian, hapus sebagian filter, atau periksa ejaan ISSN.</p>
+      </div>
+    `;
+    els.paginationBar.innerHTML = "";
+    return;
+  }
+
+  els.catalogGrid.innerHTML = paged.items
+    .map((j) => {
+      const issns = [j.issn ? `P-ISSN: ${j.issn}` : null, j.eissn ? `E-ISSN: ${j.eissn}` : null]
+        .filter(Boolean)
+        .join(" • ");
+      const publisherOrInst = j.institution || j.publisher || "Penerbit belum terdata";
+      const subj = j.subject_area || j.subject || "Lintas Bidang";
+      const apcLabel = fmtApc(j);
+      const revLabel = j.review_weeks != null ? `${fmtNum(j.review_weeks)} mgg` : "—";
+      const metricsMini = state.isLecturerMode
+        ? `
+          <div class="card-metrics">
+            <span>SJR: <strong>${fmtNum(j.sjr, 3)}</strong></span>
+            <span>CiteScore: <strong>${fmtNum(j.citescore, 1)}</strong></span>
+            <span>Review: <strong>${escapeHtml(revLabel)}</strong></span>
+          </div>`
+        : `
+          <div class="card-metrics">
+            <span>APC: <strong>${escapeHtml(apcLabel)}</strong></span>
+            <span>Review: <strong>${escapeHtml(revLabel)}</strong></span>
+          </div>`;
+
+      return `
+        <article class="journal-card ${j._isDisc ? "journal-card-discontinued" : ""}" data-journal-id="${escapeHtml(String(j.id))}" tabindex="0" role="button" aria-label="Lihat detail ${escapeHtml(j.title)}">
+          <div class="card-badges">${buildBadgesHtml(j)}</div>
+          <h3 class="card-title">${escapeHtml(j.title)}</h3>
+          <p class="card-org">${escapeHtml(publisherOrInst)}</p>
+          <p class="card-meta">${escapeHtml(issns || "ISSN tidak tercantum")}</p>
+          <p class="card-subject" title="${escapeHtml(subj)}">${escapeHtml(subj)}</p>
+          ${metricsMini}
+          <div class="card-footer">
+            <span class="card-apc">${state.isLecturerMode ? `APC: ${escapeHtml(apcLabel)}` : escapeHtml(j.country || "Indonesia")}</span>
+            <span class="card-cta">Detail & Timeline →</span>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  renderPagination(paged.page, paged.totalPages);
+}
+
+function renderPagination(current, totalPages) {
+  if (totalPages <= 1) {
+    els.paginationBar.innerHTML = "";
+    return;
+  }
+  const buttons = [];
+  buttons.push(`<button type="button" class="page-btn" data-page="${current - 1}" ${current <= 1 ? "disabled" : ""}>← Sebelumnya</button>`);
+
+  const windowPages = new Set([1, totalPages, current - 1, current, current + 1].filter((p) => p >= 1 && p <= totalPages));
+  const sorted = Array.from(windowPages).sort((a, b) => a - b);
+  let prev = 0;
+  for (const p of sorted) {
+    if (p - prev > 1) {
+      buttons.push(`<span class="page-ellipsis">…</span>`);
+    }
+    buttons.push(`<button type="button" class="page-btn ${p === current ? "is-active" : ""}" data-page="${p}">${p}</button>`);
+    prev = p;
+  }
+
+  buttons.push(`<button type="button" class="page-btn" data-page="${current + 1}" ${current >= totalPages ? "disabled" : ""}>Berikutnya →</button>`);
+  els.paginationBar.innerHTML = buttons.join("");
+}
+
+function openDetailModal(journalId) {
+  const j = state.allItems.find((item) => String(item.id) === String(journalId));
+  if (!j) return;
+  state.activeJournal = j;
+
+  const discBanner = isDiscontinued(j)
+    ? `<div class="alert-discontinued" role="alert">
+         <strong>⚠ PERINGATAN: JURNAL DISCONTINUED DI SCOPUS</strong>
+         <p>Status tercatat: <code>${escapeHtml(j.scopus_status)}</code>. Jangan gunakan jurnal ini untuk target pemenuhan syarat publikasi Scopus aktif sebelum verifikasi resmi Elsevier.</p>
+       </div>`
+    : isInactiveScopus(j)
+      ? `<div class="alert-inactive" role="status">
+           <strong>ℹ Catatan Status Scopus Inactive</strong>
+           <p>Status tercatat: <code>${escapeHtml(j.scopus_status)}</code>${j.scopus_coverage ? ` (Coverage: ${escapeHtml(j.scopus_coverage)})` : ""}.</p>
+         </div>`
+      : "";
+
+  const linksList = [
+    { label: "Scopus", url: safeHref(j.scopus_url), cls: "link-scopus" },
+    { label: "ScimagoJR", url: safeHref(j.scimago_url), cls: "link-scimago" },
+    { label: "SINTA", url: safeHref(j.sinta_url), cls: "link-sinta" },
+    { label: "DOAJ", url: safeHref(j.doaj_url), cls: "link-doaj" },
+    { label: "Website Jurnal", url: safeHref(j.journal_url), cls: "link-web" },
+  ].filter((l) => l.url !== null);
+
+  const linksHtml = linksList.length
+    ? `<div class="detail-links">${linksList
+        .map(
+          (l) =>
+            `<a class="ext-link ${l.cls}" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} ↗</a>`
+        )
+        .join("")}</div>`
+    : `<p class="muted-note">Belum ada tautan eksternal terverifikasi untuk jurnal ini.</p>`;
+
+  const timings = resolveJournalTimings(j);
+  const defaultSubmit = todayIsoDate();
+
+  els.detailModalBody.innerHTML = `
+    ${discBanner}
+    <div class="detail-header">
+      <div class="card-badges">${buildBadgesHtml(j)}</div>
+      <h2 id="detailModalTitle" class="detail-title">${escapeHtml(j.title)}</h2>
+      <p class="detail-subtitle">${escapeHtml(j.institution || j.publisher || "Penerbit belum terdata")}${j.country ? ` • ${escapeHtml(j.country)}` : ""}</p>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-kv"><span>P-ISSN</span><strong>${escapeHtml(j.issn || "—")}</strong></div>
+      <div class="detail-kv"><span>E-ISSN</span><strong>${escapeHtml(j.eissn || "—")}</strong></div>
+      <div class="detail-kv"><span>Status Scopus</span><strong>${escapeHtml(j.scopus_status || "—")}</strong></div>
+      <div class="detail-kv"><span>Scopus Coverage</span><strong>${escapeHtml(j.scopus_coverage || "—")}</strong></div>
+      <div class="detail-kv"><span>Quartile / SINTA</span><strong>${escapeHtml([j.quartile, j.sinta_rank].filter(Boolean).join(" / ") || "—")}</strong></div>
+      <div class="detail-kv"><span>APC / Biaya Terbit</span><strong>${escapeHtml(fmtApc(j))}</strong></div>
+      <div class="detail-kv"><span>SJR / CiteScore</span><strong>${fmtNum(j.sjr, 3)} / ${fmtNum(j.citescore, 1)}</strong></div>
+      <div class="detail-kv"><span>H-Index / IF</span><strong>${fmtNum(j.h_index)} / ${fmtNum(j.impact_factor, 2)}</strong></div>
+      <div class="detail-kv"><span>Acceptance Rate</span><strong>${j.acceptance_rate_pct != null ? `${fmtNum(j.acceptance_rate_pct)}%` : "—"}</strong></div>
+      <div class="detail-kv"><span>Skor IKP & Kemudahan</span><strong>${j.ikp_score != null ? `${fmtNum(j.ikp_score, 1)} (${escapeHtml(j.ease_category || "—")})` : "—"}</strong></div>
+      <div class="detail-kv"><span>Bahasa</span><strong>${escapeHtml(j.language || "—")}</strong></div>
+      <div class="detail-kv"><span>Frekuensi Terbit</span><strong>${escapeHtml(j.frequency || "—")}</strong></div>
+    </div>
+
+    <div class="detail-section">
+      <h4>Bidang Ilmu & Subjek</h4>
+      <p>${escapeHtml([j.subject_area || j.subject, j.subject_category].filter(Boolean).join(" — ") || "Belum terdata")}</p>
+    </div>
+
+    <div class="detail-section">
+      <h4>Tautan Resmi Terverifikasi</h4>
+      ${linksHtml}
+    </div>
+
+    <div class="timeline-box">
+      <div class="timeline-head">
+        <h4>Kalkulator Estimasi Timeline Publikasi</h4>
+        <span class="timeline-source-tag">${escapeHtml(timings.sourceLabel)}</span>
+      </div>
+      <div class="timeline-inputs">
+        <label>
+          <span>Tanggal Rencana Submit</span>
+          <input type="date" id="calcSubmitDate" value="${escapeHtml(defaultSubmit)}" />
+        </label>
+        <label>
+          <span>Lama Review (minggu)</span>
+          <input type="number" id="calcReviewWeeks" min="0" step="0.5" value="${escapeHtml(String(timings.reviewWeeks))}" />
+        </label>
+        <label>
+          <span>Accepted → Terbit (minggu)</span>
+          <input type="number" id="calcProdWeeks" min="0" step="0.5" value="${escapeHtml(String(timings.acceptToPubWeeks))}" />
+        </label>
+      </div>
+      <div id="timelineOutputs" class="timeline-outputs"></div>
+    </div>
+  `;
+
+  const updateTimelinePreview = () => {
+    const submitDateStr = document.getElementById("calcSubmitDate").value;
+    const reviewWeeks = document.getElementById("calcReviewWeeks").value;
+    const acceptToPubWeeks = document.getElementById("calcProdWeeks").value;
+    const calc = calculateTimeline({ submitDateStr, reviewWeeks, acceptToPubWeeks });
+    const outBox = document.getElementById("timelineOutputs");
+    if (!calc.valid) {
+      outBox.innerHTML = `<p class="muted-note">${escapeHtml(calc.error)}</p>`;
+      return;
+    }
+    outBox.innerHTML = `
+      <div class="tl-step"><span>Estimasi Review Selesai</span><strong>${escapeHtml(calc.reviewDoneFormatted)}</strong><small>+${escapeHtml(String(calc.reviewWeeks))} minggu</small></div>
+      <div class="tl-step"><span>Estimasi LoA / Accepted</span><strong>${escapeHtml(calc.loaFormatted)}</strong><small>Pasca revisi (+2 mgg)</small></div>
+      <div class="tl-step tl-step-final"><span>Estimasi Terbit</span><strong>${escapeHtml(calc.publishFormatted)}</strong><small>Total ${escapeHtml(String(calc.totalWeeks))} minggu</small></div>
+    `;
+  };
+
+  updateTimelinePreview();
+  document.getElementById("calcSubmitDate").addEventListener("input", updateTimelinePreview);
+  document.getElementById("calcReviewWeeks").addEventListener("input", updateTimelinePreview);
+  document.getElementById("calcProdWeeks").addEventListener("input", updateTimelinePreview);
+
+  els.detailModal.hidden = false;
+  document.body.classList.add("modal-open");
+}
+
+function closeDetailModal() {
+  els.detailModal.hidden = true;
+  document.body.classList.remove("modal-open");
+}
+
+function openLoginModal() {
+  els.loginErrorBox.hidden = true;
+  els.loginErrorBox.textContent = "";
+  els.loginForm.reset();
+  els.loginPassword.type = "password";
+  els.togglePasswordBtn.textContent = "Tampilkan";
+  els.loginModal.hidden = false;
+  document.body.classList.add("modal-open");
+  els.loginNuptk.focus();
+}
+
+function closeLoginModal() {
+  els.loginModal.hidden = true;
+  document.body.classList.remove("modal-open");
+}
+
+async function enterPublicStudentMode() {
+  state.loadAbort?.abort();
+  state.loadAbort = null;
+  els.shardProgressWrap.hidden = true;
+  updateHeaderUi();
+  els.resultSummary.textContent = "Memuat katalog terbuka SINTA 3 & SINTA 4...";
+
+  try {
+    const res = await loadPublicSinta34();
+    state.allItems = res.journals;
+    state.meta = null;
+    renderHeroStats();
+    applyFiltersAndRender({ resetPage: true });
+  } catch (err) {
+    els.catalogGrid.innerHTML = `<div class="empty-state"><p class="empty-title">Gagal memuat katalog</p><p class="empty-desc">${escapeHtml(err?.message || "Periksa server HTTP lokal.")}</p></div>`;
+  }
+}
+
+async function enterLecturerMode() {
+  state.loadAbort?.abort();
+  const controller = new AbortController();
+  state.loadAbort = controller;
+
+  updateHeaderUi();
+  state.allItems = [];
+  state.filteredItems = [];
+  els.shardProgressWrap.hidden = false;
+  els.shardProgressBar.style.width = "4%";
+  els.shardProgressText.textContent = "Menyiapkan katalog lengkap dosen (65.115 jurnal)...";
+
+  let firstBatchRendered = false;
+  try {
+    const res = await loadLecturerCatalog({
+      signal: controller.signal,
+      onProgress: ({ loadedShards, totalShards, loadedCount, totalCount }) => {
+        const pct = totalShards > 0 ? Math.round((loadedShards / totalShards) * 100) : 100;
+        els.shardProgressBar.style.width = `${pct}%`;
+        els.shardProgressText.textContent = `Memuat katalog dosen: ${loadedCount.toLocaleString("id-ID")} / ${totalCount.toLocaleString("id-ID")} jurnal (${loadedShards}/${totalShards} shard)`;
+      },
+      onBatch: (batch) => {
+        state.allItems.push(...batch);
+        if (!firstBatchRendered) {
+          firstBatchRendered = true;
+          renderHeroStats();
+          populateDynamicFacets();
+          applyFiltersAndRender({ resetPage: true });
+        } else {
+          // Keep current search & page responsive as background shards stream in
+          applyFiltersAndRender({ resetPage: false });
+        }
+      },
+    });
+    state.meta = res.meta;
+    renderHeroStats();
+    populateDynamicFacets();
+    applyFiltersAndRender({ resetPage: false });
+    els.shardProgressText.textContent = `Katalog lengkap siap: ${state.allItems.length.toLocaleString("id-ID")} jurnal termuat.`;
+    setTimeout(() => {
+      if (state.isLecturerMode) els.shardProgressWrap.hidden = true;
+    }, 1800);
+  } catch (err) {
+    if (err?.name === "AbortError") return;
+    els.shardProgressText.textContent = `Kesalahan memuat shard: ${err?.message || "Unknown error"}`;
+  }
+}
+
+function bindEvents() {
+  els.openLoginBtn.addEventListener("click", openLoginModal);
+  els.closeLoginModalBtn.addEventListener("click", closeLoginModal);
+  els.closeDetailModalBtn.addEventListener("click", closeDetailModal);
+
+  els.loginModal.addEventListener("click", (e) => {
+    if (e.target === els.loginModal) closeLoginModal();
+  });
+  els.detailModal.addEventListener("click", (e) => {
+    if (e.target === els.detailModal) closeDetailModal();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!els.detailModal.hidden) closeDetailModal();
+      else if (!els.loginModal.hidden) closeLoginModal();
+    }
+  });
+
+  els.togglePasswordBtn.addEventListener("click", () => {
+    const isHidden = els.loginPassword.type === "password";
+    els.loginPassword.type = isHidden ? "text" : "password";
+    els.togglePasswordBtn.textContent = isHidden ? "Sembunyikan" : "Tampilkan";
+  });
+
+  els.loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    els.loginErrorBox.hidden = true;
+    els.loginSubmitBtn.disabled = true;
+    els.loginSubmitBtn.textContent = "Memverifikasi...";
+
+    const result = await auth.login(els.loginNuptk.value, els.loginPassword.value);
+    els.loginSubmitBtn.disabled = false;
+    els.loginSubmitBtn.textContent = "Masuk ke Katalog Dosen";
+
+    if (!result.ok) {
+      els.loginErrorBox.textContent = result.error;
+      els.loginErrorBox.hidden = false;
+      return;
+    }
+    closeLoginModal();
+    await enterLecturerMode();
+  });
+
+  els.logoutBtn.addEventListener("click", async () => {
+    auth.logout();
+    resetAllFilters();
+    await enterPublicStudentMode();
+  });
+
+  els.searchInput.addEventListener("input", () => {
+    clearTimeout(state.searchTimer);
+    state.searchTimer = setTimeout(() => {
+      state.filters.query = els.searchInput.value;
+      applyFiltersAndRender({ resetPage: true });
+    }, 140);
+  });
+
+  els.clearSearchBtn.addEventListener("click", () => {
+    els.searchInput.value = "";
+    state.filters.query = "";
+    applyFiltersAndRender({ resetPage: true });
+    els.searchInput.focus();
+  });
+
+  // Student filter events
+  els.filterSintaTier.addEventListener("change", () => {
+    state.filters.sintaTier = els.filterSintaTier.value;
+    applyFiltersAndRender({ resetPage: true });
+  });
+  els.filterDiamondOnly.addEventListener("change", () => {
+    state.filters.diamondOnly = els.filterDiamondOnly.checked;
+    applyFiltersAndRender({ resetPage: true });
+  });
+  els.filterDoajOnly.addEventListener("change", () => {
+    state.filters.doajOnly = els.filterDoajOnly.checked;
+    applyFiltersAndRender({ resetPage: true });
+  });
+  els.sortStudent.addEventListener("change", () => {
+    state.filters.studentSort = els.sortStudent.value;
+    applyFiltersAndRender({ resetPage: true });
+  });
+
+  // Lecturer filter events
+  els.filterIndexScope.addEventListener("change", () => {
+    state.filters.indexScope = els.filterIndexScope.value;
+    applyFiltersAndRender({ resetPage: true });
+  });
+  els.filterQuartile.addEventListener("change", () => {
+    state.filters.quartile = els.filterQuartile.value;
+    applyFiltersAndRender({ resetPage: true });
+  });
+  els.filterSintaRank.addEventListener("change", () => {
+    state.filters.sintaRank = els.filterSintaRank.value;
+    applyFiltersAndRender({ resetPage: true });
+  });
+  els.filterSubject.addEventListener("change", () => {
+    state.filters.subject = els.filterSubject.value;
+    applyFiltersAndRender({ resetPage: true });
+  });
+  els.filterCountry.addEventListener("change", () => {
+    state.filters.country = els.filterCountry.value;
+    applyFiltersAndRender({ resetPage: true });
+  });
+  els.sortLecturer.addEventListener("change", () => {
+    state.filters.lecturerSort = els.sortLecturer.value;
+    applyFiltersAndRender({ resetPage: true });
+  });
+
+  els.resetFiltersBtn.addEventListener("click", () => {
+    resetAllFilters();
+    applyFiltersAndRender({ resetPage: true });
+  });
+
+  els.catalogGrid.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-journal-id]");
+    if (card) openDetailModal(card.dataset.journalId);
+  });
+  els.catalogGrid.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      const card = e.target.closest("[data-journal-id]");
+      if (card) {
+        e.preventDefault();
+        openDetailModal(card.dataset.journalId);
+      }
+    }
+  });
+
+  els.paginationBar.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-page]");
+    if (!btn || btn.disabled) return;
+    const next = Number(btn.dataset.page);
+    if (Number.isFinite(next) && next >= 1) {
+      state.page = next;
+      renderCatalogView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+}
+
+function resetAllFilters() {
+  state.filters.query = "";
+  state.filters.sintaTier = "all";
+  state.filters.diamondOnly = false;
+  state.filters.doajOnly = false;
+  state.filters.studentSort = "rank_title";
+  state.filters.indexScope = "all";
+  state.filters.quartile = "all";
+  state.filters.sintaRank = "all";
+  state.filters.subject = "all";
+  state.filters.country = "all";
+  state.filters.lecturerSort = "enriched";
+
+  els.searchInput.value = "";
+  els.filterSintaTier.value = "all";
+  els.filterDiamondOnly.checked = false;
+  els.filterDoajOnly.checked = false;
+  els.sortStudent.value = "rank_title";
+  els.filterIndexScope.value = "all";
+  els.filterQuartile.value = "all";
+  els.filterSintaRank.value = "all";
+  els.filterSubject.value = "all";
+  els.filterCountry.value = "all";
+  els.sortLecturer.value = "enriched";
+}
+
+async function init() {
+  cacheDom();
+  bindEvents();
+  if (auth.isAuthenticated()) {
+    await enterLecturerMode();
+  } else {
+    await enterPublicStudentMode();
+  }
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", init);
+}

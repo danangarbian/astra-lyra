@@ -1,0 +1,730 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-01T13:28:27Z",
+  "algorithm": "PBKDF2-SHA256",
+  "iterations": 100000,
+  "salt": "b0ca7bdb917007474fda420a6776908a",
+  "entry_count": 80,
+  "entries": [
+    {
+      "user_hash": "f9d33952647f6fefd8a341a5c8aef3d483b863c33f226f7e11c210160da2c9f0",
+      "user_salt": "3aa8a218ed8f4378b90ae2447305e5bb",
+      "verifier_hash": "2446ca9da9730c87d65fbed6a78868e4bb7c4bf4bafdcf0e354d5c393f73aace",
+      "name": "Prof. Dr. Ronald, S.T., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "Pascasarjana",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "e9be010f2bc8eb07776a1edd57185f1644b5c41770dbbe7a2e6ad4b56ac706c1",
+      "user_salt": "3f5f6a9b0380847099b9ade6abd06711",
+      "verifier_hash": "8402b664a723e45db49b068512dbef7dbef454d86751b5f8e3dfd3fb718c6b4d",
+      "name": "Dr. Justita Dura, S.E.., M.Ak.",
+      "prodi": "Akuntansi",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "45e471fb6afa0c9ec6293dcc52f0fec8682be261ba918189ef6c27c386a6bd2b",
+      "user_salt": "7b01b5ad8f3ffec72b00756abefbe85b",
+      "verifier_hash": "52d1aa233f1be5a6ca1bf009bb602504349368e50f15ded74f43acf6e28bc466",
+      "name": "Dr. Murtianingsih, S.E.., M.M.",
+      "prodi": "Magister Manajemen",
+      "fakultas": "Pascasarjana",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "c71463a3397546aa6704f2d558abfa7639890719e3f2a2e828d81cc9f3c31498",
+      "user_salt": "b22202f34d89a8157cd36c9a20de8b7c",
+      "verifier_hash": "9465547db09ad5644f6b6081aa519a07efbcf84a239cabe7f564d41b4ec446d2",
+      "name": "Fadilla Cahyaningtyas, S.E.., Ak., M.SA",
+      "prodi": "Akuntansi",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "6bf89c5bafcb1e1d06b298875f9680fa8466ca508dc01689f534163cab28c650",
+      "user_salt": "f067720096381f51a938fac46e7942bf",
+      "verifier_hash": "09e07aeb1cb641ca7b71ceb84e9f3328081c35160e18318d1d3093d53da78439",
+      "name": "Dr. Fathorrahman, S.E.., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "Pascasarjana",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "589a7a503bac2abf231a22b6b30a06848f6da52b95a522cfac7398d133e9940a",
+      "user_salt": "d67b4815d7124ccbf066fc861f705b82",
+      "verifier_hash": "8529c2e3b9c6b7078d1935253b71a61a11cb39f6173be4bab530fb7e65e9e56a",
+      "name": "Dr. Ike Kusdyah Rachmawati, S.E.., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "Pascasarjana",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "fd239a6971e33fddc725bcb5863816d2c50fc0b7d9df2ca66b21fa48263e54c9",
+      "user_salt": "a2a82c591dc55300f2fcb06c70ffc3c6",
+      "verifier_hash": "e7928b5046d48acbf20080d57acca61f1e6ce703f3c7a16e65d94ad87dbff958",
+      "name": "Dr. Yunus Handoko, S.E.., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "Pascasarjana",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "60996e5fc4f2e796383431f2d406a68f71aabef2d0224c741ab905155e2f6d50",
+      "user_salt": "4fa78c7a4fe317ebc5bf5a410d1a37ee",
+      "verifier_hash": "44ef63a2b694bfaf8a878e1cfe2bf59f5c2e7717c0add4741908651a4b247da8",
+      "name": "Aniek Murniati, S.Sos., M.S.Ak",
+      "prodi": "Sain Akuntansi",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "726998bcbf7013d25a4da1c1c7ffc513a639dab965d1b9f4cda6aeefec620229",
+      "user_salt": "9c026a068efd90732e48d3753f13af1e",
+      "verifier_hash": "6200360c531c415aa7a4da7f3529d5c3606c37fc467fc5442a94fe92b89295dc",
+      "name": "Ditya Wardana, S.ST., M.S.A",
+      "prodi": "Akuntansi",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "a97f7e2a1ad26dd18c03ec3f529692695877a597d51f8cf4ed5427736debd71b",
+      "user_salt": "0b2388b23e8a30767cc3e3ddb4899b31",
+      "verifier_hash": "35e4064de3a5f7757baf8739547ec0894187cd471eba504adcecddbebd6568e8",
+      "name": "Dr. Agus Rahman Alamsyah, S.Pd., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "8d65803b36227637b0645b3dc78d37ee36e0e1f3563558d0017ebc57b3120f5c",
+      "user_salt": "496ea135a7c4c9d7626c336229b01ec9",
+      "verifier_hash": "d48b07bd1a5b3fb12fe6dfe1ec82a5b85b87a968bcf55b2d92ba2a1f6646b0f8",
+      "name": "Mulyaningtyas, S.E.., M.Ak.",
+      "prodi": "Akuntansi",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "e0e92cadd63fb14bbaae41f9fa96d771bddf856cb74fef73e2b1440ecec484ae",
+      "user_salt": "c27567306519fc23b6c1b54fb44e7af3",
+      "verifier_hash": "55c3f2e2c3203d8531ba9a1acb95990238765f9b1927b183cb5a7919cbd03b46",
+      "name": "Widya Adhariyanty Rahayu, S.Pd., M.Pd",
+      "prodi": "Pendidikan Bahasa Inggris",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "16227304e47d1379518ba8a4099dee776e798dbf756e18710b6b0b9ca1388fc6",
+      "user_salt": "25ed102692f6dd131d43a9d62ffea717",
+      "verifier_hash": "ad46dc2f6c11bee169e59f8860720e23f5f21822ab9b83ab8cbddf9ebb796654",
+      "name": "Abdulloh Eizzi Irsyada, S.Kom., M.Ds",
+      "prodi": "Desain",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "bbdb15044814684f5b2aad88994825a9e68471f9df90fd2a23bde645c18f1146",
+      "user_salt": "1dedef2ade2d91574d2be717acab4c5c",
+      "verifier_hash": "444d036a90e806f591a4908736f8f02c75ce65676aefa14722896c0338f739b1",
+      "name": "Nicholaus Wayong Kabelen, S.Sn., M.Sn",
+      "prodi": "Penciptaan dan Pengkajian Seni",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "73744d4ab0df1db723ed98e53fbb792cce90fe67a0f153fbd7e65d0e68347e50",
+      "user_salt": "2c0531e773c2dcbcaac2e49e73f03951",
+      "verifier_hash": "a364c23d9b859e027569ea499815d45a83f659980b0c37019486bf291f193865",
+      "name": "Agus Purnomo Sidi, S.Sos., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "6207d0c360ee359a963898d70cb136d22a986018b547be02b0b0e355d86dbb7e",
+      "user_salt": "82a1c2ad4eb5be9bd9b8405bca78493a",
+      "verifier_hash": "6132546a9f964527c3ffb4fda27d3d2d3787984bba5e3ac4613c97fd8b9b0699",
+      "name": "Dr. Adriani Kala'lembang, S.Kom., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "4308e11461ca6697d15c16205f71c1da9f8b76cba0ba63b05a4fa2b560c750b1",
+      "user_salt": "9226dc36fdb1fa582eec02255a069994",
+      "verifier_hash": "0516ce93d143ac99cfa3ba29b6aa64fa662ea26a16cc87e044ca4011baccaa92",
+      "name": "Dr. Ida Nuryana, S.E.., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "90fd57e6591ac34f9503050453697804520eae6183eddb3a38458840c53fb97b",
+      "user_salt": "b18a1b0a34494e5415b067f31094086d",
+      "verifier_hash": "3581e0c045611391aabdafe45b1b61d94c34ba9fdb2b463180529f266fe9bc73",
+      "name": "Dr. Rifki Hanif, S.E.., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "Pascasarjana",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "92c9785ebe35ad6cd23e8a735caefa8db3bdca9b5f7da4d7572a09e1ebe952bc",
+      "user_salt": "677638c56b648dcc27563f7e5d7ba997",
+      "verifier_hash": "2bc00a190de9e4538b57dd0c7e9d37a9932c2605405554391c11684ae5c7648d",
+      "name": "Dr. Widi Dewi Ruspitasari, S.E.., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "29734889c8406da34a853934be4b52518e2bc447db6a32ce55e43df35de99b2f",
+      "user_salt": "8a9769d9532f1b1e8f4f6c3ad3757891",
+      "verifier_hash": "26d9f64dc725b17ad99e403335682928ab3c70adc91cfc837b77d6b8273c28ea",
+      "name": "Dr., Ir. Teguh Widodo, M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "a3f5ca52381881a8129e9f6bf863b4b7f5bf640783d149b20d70514fce4284c9",
+      "user_salt": "9e4376948b898dbc9c8fbc2d35a11538",
+      "verifier_hash": "5121604d20caf4c9262a6b6cf46675b35b09021f062a32f0eec7c3e53c5538aa",
+      "name": "Lussia Mariesti Andriany, S.E.., M.M.., Ph.D.",
+      "prodi": "Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "766d2e8a6be5f9a54637929ae0c9540d4713a30c6d1cc2dd962d981b543bd189",
+      "user_salt": "c18281242691859fd2892d985428c53d",
+      "verifier_hash": "b24ff8b463a8e55f9c7ca64c2d70f695f7cb71dbb0b9bc60801b4afc139a7030",
+      "name": "Mariana Puspa Dewi, S.E.., M.I.Kom., M.M.",
+      "prodi": "Ilmu Komunikasi",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "0d45c2614055747fe1aa498eadc8cfeea2784bcd4ca7f7718f179b419104e360",
+      "user_salt": "53d873f1e46ee697bcda4b1fd2a0788b",
+      "verifier_hash": "440547b69bdb7674303606ad001fa9c3782c0bec647c64190be68b14e53c1eef",
+      "name": "Mega Mirasaputri Cahyanti, S.E.., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "3a04a54613ea214090734342a4984c1d5b7c97631bbfbf60dea05eb4c7409075",
+      "user_salt": "1467e5623cfe1d09003b35462c8340ae",
+      "verifier_hash": "28c84e2b50cd937eca8ab3ce3dd40b6b39f9eacce34f31bea7cec498d6e7628f",
+      "name": "Yuniar Fitriyani, S.E.., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "8a65c18f2de0fdef3ba7282903134d27509b6d209420f4a716346d2d2e62e735",
+      "user_salt": "bfae6c2fec98f50a4fa9fcbf54feb019",
+      "verifier_hash": "63d075a70b4e290287383cb7ff2bd8fe649f32f744334aaccb719f94e2fd6960",
+      "name": "Dr. Mohammad Bukhori, S.E., S.Ag., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "Pascasarjana",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "d189515d53f252e339c2d53303d2e0677c95326c4c59fc4e26346460db8968f1",
+      "user_salt": "7cfef94e56e187a7f06f03662ac41300",
+      "verifier_hash": "ff0ee19293c2473abd129bb73f84dfe99afe94f64949b4d54d18b7cdedf74889",
+      "name": "Azwar Riza Habibi, S.Si., M.Si",
+      "prodi": "Matematika",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "98089a1f5427259f849a0f290fc050f42d0711a452ee7da46a5e17959a966753",
+      "user_salt": "87024dcd21ab032a75334a656b431c4b",
+      "verifier_hash": "0d0851cf93610ecad56c600c7267efaf08100ed3eb3b9eed7e7641a36da4d57e",
+      "name": "Dr. Puji Subekti, S.Si., M.Si",
+      "prodi": "Ilmu Matematika",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "2db2efa3e6b60f0ff7480bba91bf04f090bacb7bb8078a56e65c4c50cd3b2485",
+      "user_salt": "75ea4ffd0ca8f0ecde407a9890caad88",
+      "verifier_hash": "e9f4fe77ca9d22cfbea2417448996ddb42d122ef700501a851f601adaa667bf8",
+      "name": "Nur Lailatul Aqromi, S.S.., M.A",
+      "prodi": "Ilmu Linguistik",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "07a3b58486962f97b815ea8c445145c7f03e790ed70b1735a344bf9e985b64b5",
+      "user_salt": "2c64b5eee668c0223c0a85dfac7da400",
+      "verifier_hash": "c04beb628db6d55e9b56720e7bacd568d422de3f4f1745758698a244179cc2ff",
+      "name": "Rina Dewi Indahsari, S.Kom., M.Kom",
+      "prodi": "Teknologi Informasi",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "a56a216b6295f657bb198b0e154cce225fc3cac994ce1e6b7ff23021634f31bc",
+      "user_salt": "98df9e502ee4610e56a857ac4619ae9e",
+      "verifier_hash": "0bec4c191a008890f0ecac81ecada32a57aa324cc8f84a62433a214983e645af",
+      "name": "Suastika Yulia Riska, S.Pd., M.Kom",
+      "prodi": "Teknik Informatika",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "9a7c810a695bceecdc692e43b2942aca8c58e16e0d627297f93a369f8d7013dd",
+      "user_salt": "50e07a0a0ee808c686a294f0ad67b37a",
+      "verifier_hash": "f4019222a0a476d2d62237c00c02c49c359d8c88a94e9fb5730386b65a4fabf2",
+      "name": "Titania Dwiandini, S.Kom., M.Kom",
+      "prodi": "Teknologi Informasi",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "48d09b1e658f3138c60f21da814a641b51b5af7ce08e42c816b920e3f21f68e2",
+      "user_salt": "57f2f91827fe4e03ba0775267153ee89",
+      "verifier_hash": "43510bff3968bb176d31b2c756accb9bb35efbb3088042a57da56238cd728ee5",
+      "name": "Layly Dwi Rohmatunnisa', S.Pd., M. Akun.",
+      "prodi": "Akuntansi",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "b5b2aa510772a9fe3dfbcea7bea940974d114de7a1192f398a1a42fb89bcb0fe",
+      "user_salt": "f1325527179dfcf6e10cc0ae20bdf116",
+      "verifier_hash": "6c9e39cf7195bf451fe8672ced97fe3b8f50d28100535f6942f5b02d4b48f2f9",
+      "name": "Satya Fauziah, S.E.., M.Acc",
+      "prodi": "Akuntansi",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "6dd12b6ee795a56ae46c90140a862d9460e624dd71b887b1a3bd849206c48057",
+      "user_salt": "4d83196b6dc8b5d2c7365841929361a4",
+      "verifier_hash": "bc238d931982326edd30c8d6d40ef76db23069ac1286e1e3e9fd6bfc06424ac7",
+      "name": "Tias Rahmi Fauziyah, S.Ak., M.Ak.",
+      "prodi": "Akuntansi",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "9bb941b8d6cf48dd3deef8773cbdff17c4f955f7fc3b2a9d04db4601754f9142",
+      "user_salt": "30a708c9e3014aa5cea5865c78be6ae7",
+      "verifier_hash": "1645b4c49fad05e7479ca6d74bff1c30453e581af4a0d046df73c7f5e5c7d181",
+      "name": "Dr. Tri Wahyuni, S.Pd., M.Pd",
+      "prodi": "Pendidikan Bahasa Inggris",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "99781c5466cea4f28199a2dc59697f2dcd8049bb67803e8e245b3a0d5f83205a",
+      "user_salt": "ec4690354e51e565aea1cf5e517ffb4b",
+      "verifier_hash": "35a4e4c5bd3ab108767c1182c37d6686404a3c571ea6eb50d55d1dd7fe640528",
+      "name": "Elfa Olivia Verdiana, S.Pd., M.A.",
+      "prodi": "Pengkajian Seni Pertunjukan dan Seni Rupa",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "d163545ab4421228572c6e3dcdf38aecff46eb746e0ba1b27aa7324a93bd1b7a",
+      "user_salt": "b2c1eb352a0d611212a8951ae9e3e8ac",
+      "verifier_hash": "95d145e3240fe7e4043e05e198924e4a4eb94cb600c4f195680340d4aa904a63",
+      "name": "Lely Surya Wardani, S.Pd., M.Pd",
+      "prodi": "Keguruan Seni Rupa",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "26341667226955afdfc13b024c574d54655d8fdf7add53d81eb38d5abd3040eb",
+      "user_salt": "12ee30b95d2957dce0b64c0ebb2313eb",
+      "verifier_hash": "53066aa4f83f837f09b716ed6a84748ccf5fcfda07a1bf4cda296c1fad5652c5",
+      "name": "Sean Elbert Jeremiah, S.Sn., M.Pd",
+      "prodi": "Keguruan Seni Rupa",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "727174ce86a1a8e9eeeb420ef3ba49d4a840deddef2c8fe9790e5245ada8f641",
+      "user_salt": "f2d597f7a747932b45bc09f167c6680b",
+      "verifier_hash": "0f6e05e58cf23ba4114d70fdfba73ceadc89cc93498940c097ad07f6e790fab1",
+      "name": "Yogi Widya Saka Warsaa, S.Sn., M.Sn",
+      "prodi": "Penciptaan Dan Pengkajian Seni",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "205c7ec6c53473a5bb568f64e2612c364ea236e0282a64ede3f3440f62e869e7",
+      "user_salt": "0367a1273c1d359bbeb1d8551c720d6d",
+      "verifier_hash": "25225693f55c26583de3f9744f4c197378d6704ded1fa7251ae97dae26f0ac0c",
+      "name": "Abdul Aziz Muslim, S.Psi., M.Psi",
+      "prodi": "Psikologi Profesi",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "ca8f20bb0c84b32a995af5fd06963ddd06aa1d088702723c26293166874e9967",
+      "user_salt": "3039cf0ee026d6f3d69e413b47b3d69f",
+      "verifier_hash": "befd417fc3d7380572cb918e41d32a1099d51c054a8eda6402f8539405a40715",
+      "name": "Hironimus Hari Kurniawan, S.E.., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "f1cda849319bef73441a853edb187c9de4d6a04cc5c14f4548d91227fdca6c9c",
+      "user_salt": "1c0b5caab40b2bfaaf60f38a53b551a9",
+      "verifier_hash": "053372578fae5fc6708b59b44b228cc30efd8933947b3a3e3f9aa286a773784e",
+      "name": "Risa Santoso, B.A.., M.Ed",
+      "prodi": "Education",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "f7740dc3727050dfe1f86cf3714780c46e3cbc487e7d270696f65c6e515d3392",
+      "user_salt": "90f977b87d334f37f429e8620c445f6d",
+      "verifier_hash": "c785f59f0b071da9157f2a89ee6699394f1c827db3b5d7d6da3d40fd3727dc89",
+      "name": "Achmad Noercholis, S.T., M.T",
+      "prodi": "Teknik Elektro",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "84597afa1d77184da79d1bde220b931c03bffc43a5f346658a5ff36dbc4ff8e3",
+      "user_salt": "629c1de8530d6a7a04688bb53fe5b725",
+      "verifier_hash": "1b7cae4ecbb13800124aef92ae9c4538ab3edc475f2613dc8d952d24c40dacc7",
+      "name": "Ida Wahyuni, S.Kom., M.Kom., Ph.D",
+      "prodi": "Ilmu Komputer",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "5a8322f4a7d2b62dd95544528467c05158ce6968f983bb1999ce5eaabafde8bc",
+      "user_salt": "d70db7ed5baa3a1c45ecbc129606466d",
+      "verifier_hash": "bfab2bd95dc1965b0c174541f3c8c43b0325f38d07f4769f3193412980537c1d",
+      "name": "Moh Zainuddin, S.Si., M.Kom., M.Kom",
+      "prodi": "Teknik Informatika",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "09f57f20c1a03a16e6854a2da2510a3ea4e8f6c21e234f32ffb3838c74fafe1c",
+      "user_salt": "8203d87d81d88fe0c8cf81db08d4c97f",
+      "verifier_hash": "ffe145d287b620a1bbc075bc7ed8091eaa491b963ff914fb39a1af9440e1262b",
+      "name": "Philip Faster Eka Adipraja, S.Pd., M.Kom., Ph.D",
+      "prodi": "Teknik Informatika-Sistem Informasi",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "63a41dea2ba246b9fcfd0aebe6f452b9d997d42db2928f55ebb9278091e2775e",
+      "user_salt": "f01f3a7cf9539178ef373b08bbf1f58c",
+      "verifier_hash": "4cee8b01c3542e69c70412ba8305400e5ac405963cd2cd9be9f1b9b6d3f84906",
+      "name": "Dr. Tin Agustina Karnawati, S.E.., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "Pascasarjana",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "e407804449fb33b2f745ba66adabeaf75c168997ca33a5077f5930e4364c341e",
+      "user_salt": "b63f52ff525c85a86253762b115ce636",
+      "verifier_hash": "3ae781971e031a385bf1d35c1a746c998d848e40e52a59f15166ca5d8c558dee",
+      "name": "Abd Hadi, S.Kom., M.Kom",
+      "prodi": "Ilmu Komputer",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "735ae1f527f98c836653b1b50914f4b08a69b21563f9da519c6dc10bc6f8758b",
+      "user_salt": "bb64b8c1fa03d672af22ec51d578cb33",
+      "verifier_hash": "526a4e7d47b6a7dab5d9f273da3243b97b09f770590608bdd2b82d843ab5fbae",
+      "name": "Jaenal Arifin, S.Kom., M.M.., M.Kom",
+      "prodi": "Teknologi Informasi",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "d72a835d5997b040f7a1997f197dc928f59710b26521f636b2e7620cde1bf2f7",
+      "user_salt": "d338a9a33043a4680507b6af2ff387d9",
+      "verifier_hash": "64cd0402efc312efc5f59d535052d38335c38ea1ad2ba6566dc35aeec0d429dc",
+      "name": "Reza Ramadhania, S.Sos., M.Ak.",
+      "prodi": "Akuntansi",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "deceabe809a7b9a974b297cda289510fd820775920dd65daa849dddff7de535c",
+      "user_salt": "db3f66b1ca79e426bab68d28d1bd0a36",
+      "verifier_hash": "6105234f42d63d98517d1c829fbfa5049b0a5803354a43a395723551a7372385",
+      "name": "Heru Kustanto, S.E.., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "dc3f9e538b37c18c8a3ac1c40ec5af62ec13935486308c025f671b967e82f6d2",
+      "user_salt": "1d7671b37412a9ad5ff5948b91515467",
+      "verifier_hash": "eb492ec85a39610f67d565b72464ec93b5cd2d6e5231e4de57f91d7f0e15c40e",
+      "name": "Ratna Putri Nilasari, S.E.., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "b3b4046ba394d59ccc1ec88d3a4bc3c35f15f908185f30dad0948a5ac2aad934",
+      "user_salt": "0619278a20b75b1cc7a0e9d825865129",
+      "verifier_hash": "827776ce3c8e6195e511ec5eb7c36c9a6fc0318b581bb3200f3cf2e9f991fcc8",
+      "name": "Nur Elif, S.E.., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "396b7a7ba435cbab0040f876a225a032799705aa3e936d1607ee2478a27f45da",
+      "user_salt": "48b497ae8c2fa45e3e4a4036f4b9416a",
+      "verifier_hash": "68e3d73d598f498c40eca89492da2f521a95a9d6917348e4a20e5efbcfedbc9b",
+      "name": "Widiya Dewi Anjaningrum, S.Si., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "01f51202b493258d49a78a8ebe3f1a31cae6ee76c4ed2c3eff0acc08abcc9ceb",
+      "user_salt": "ed3f87c745439e216a2d0418d5fda618",
+      "verifier_hash": "f5c5865e87493f0097ac4f9e980cb8494a049e75fae9d2bdff776d4360fdbcee",
+      "name": "Pipit Rosita Andarsari, S.E.., M.M.",
+      "prodi": "Magister Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "2fa3c37ea097a301bf6c99c59403e5f2c17bdd5e6989e787398153ca4eeccd2a",
+      "user_salt": "34c44bb4893ed6e04d149e5730cbcd3a",
+      "verifier_hash": "850e1c5f16fc0f6288fcdc68d468353235c945e0dfc9d2884f85775614513838",
+      "name": "Handry Rochmad Dwi Happy, S.Sn., M.Sn",
+      "prodi": "Penciptaan dan Pengkajian Seni",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "0423e27fb9bb7e8c864562ab1b075341c59850e5f623452351df2d543fe38243",
+      "user_salt": "efa683dcd48648f63a581067ae6f84d2",
+      "verifier_hash": "8ff8b1afa42530e3525399a82aa58b5009e097afa5bdbee56d368b5f2bb9a7b8",
+      "name": "Ahmad Nizar Yogatama, S.E.., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "0d9bfcbdd08c00c3a23c54da8bff0eb18abe0702d9ea815b76bce9097c9c9c5d",
+      "user_salt": "938a1c9bc8933ebe3bec1b6c70c754e2",
+      "verifier_hash": "1f3d830513f9d681e13d9a860807f76aaa8fe2a49091b2fcd9892ed628e9addb",
+      "name": "Samsul Arifin, S.ST., M.Kom",
+      "prodi": "Teknologi Informasi",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "bff0c57643e2cae5613640b79d883d7a26277c4835512ce2a465df96602616fc",
+      "user_salt": "f825dec4e761d20f55ec973210d23513",
+      "verifier_hash": "c5e94051107cb68ff964a3e62f81fe6225ebb3bd3d935e97d10e02b91ba6b0f8",
+      "name": "Dr. Sunu Jatmika, S.Kom., M.Kom",
+      "prodi": "Teknologi Informasi",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "af3bf3b34e317c756832775d9019094e72772aea8acd693df49de81a154501af",
+      "user_salt": "6e036b93f0ef0b2bebbfe75a994b9604",
+      "verifier_hash": "e9c4b9fb5f7af5e231f1c429a30209045f2c0793a3b02ff0b7b4a3580d4afa26",
+      "name": "Dr. Danang Arbian Sulistyo, S.ST., M.Kom",
+      "prodi": "Teknologi Informasi",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "cff8cd4b7f3752385417fefd316dc2fd4e08d5a69d072f398e8b58572f8ca2d4",
+      "user_salt": "405ce4326a9d3b9206ee9a181c0c3eaa",
+      "verifier_hash": "4a32641f7bfa48f03821edf13ef35a1705e50076ba7bad3f8b4250985ed84361",
+      "name": "Dr. Fadhli Almu'iini Ahda, S.Kom., M.Kom",
+      "prodi": "Ilmu Komputer",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "574d119123d945a2e7c6b66406849077f56cc103fde5ccca02f0c260e14eec8c",
+      "user_salt": "d52f5b7dfb009d30e2609c54d60dffcb",
+      "verifier_hash": "824d4861d3783d05d30a28de75dbb19439e8e831a2dd73f48360224717c6d761",
+      "name": "Setyorini, S.Kom., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "5f8b085b6331fd172aa12520b8097e0eb70d78e82480f43e02dd07f08bf656c7",
+      "user_salt": "2259d07fe1f3893f503072323998a29a",
+      "verifier_hash": "9042b19bef8b6d2d430b25b898b4af841631c5a87e6630266af80db46c2c1965",
+      "name": "Dr. Vivi Aida Fitria, S.Si., M.Si",
+      "prodi": "Matematika",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "0c867f32e5f3d4656a3913ce5f1cef17fa05bd0b5319f4a861c3fa5082ccbd41",
+      "user_salt": "bc49b5a2c96c189bf311ce4d45b77f9b",
+      "verifier_hash": "a2e40033d8f6e045c088e4ea193a328f416f1d454bcf1250cf5713da67f1157b",
+      "name": "Faldi Hendrawan, S.Pd., M.A.",
+      "prodi": "Pengkajian Seni Pertunjukan dan Seni Rupa",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "4cba5b983fc24353984dce8023462401f93053a5abee3602bfe5660fad8b0ad4",
+      "user_salt": "89fd959f440d2cf7df8f544bc01f5ccf",
+      "verifier_hash": "4ec048417887354f4722a5f12d17df83b154d70280180fc3bd6cc5fc3a6c5f7f",
+      "name": "Dr. Lilis Widayanti, S.Pd., M.Pd",
+      "prodi": "Pendidikan Matematika",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "c1fea8417a49bfc23d517fa21a9e240f71ac5459911447f3fb983f0f86fda337",
+      "user_salt": "60278888db336f2f9b2f96dd91eba1bc",
+      "verifier_hash": "683ae473c9d2c82e8f98c2d8b990bb753456584a746978f789b30b95e84d8c8b",
+      "name": "Budi Santoso, B.Eng., M.Kom",
+      "prodi": "Teknologi Informasi",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "f492de2ff425262039286fd95306c3034274845a828f922941269c99f558cd67",
+      "user_salt": "1b3ff3dca7bd42e00c1ec55eb6013f83",
+      "verifier_hash": "accdc106db1dbd02ddb68a407dc4a451fd33f28638deff4d818f3920b13d37ac",
+      "name": "Tria Aprilianto, S.Kom., M.Kom",
+      "prodi": "Teknologi Informasi",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "a1694800304b6627e374d008cd060b05f916b2d907fcc36b81869e7fa1ec4dbe",
+      "user_salt": "3191a2df145a45ccc766bd2f9549c173",
+      "verifier_hash": "82a3e96933257883a1807a1b598e353a1c8bcf8e2e7494db1f57392ac734eacb",
+      "name": "Nira Rusanti, S.Pd., M.Sn",
+      "prodi": "Penciptaan dan Pengkajian Seni",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "e3fa2a0942f9a69075c4ca6d78d74c81ed5299c025a640c0809553fe03564563",
+      "user_salt": "6f16d7bda25c6c55ca4dcfca3773eea5",
+      "verifier_hash": "8d610ce964df53e611b2f9412f941bf550776ad8836dcfe0aaf690960fa1f6c0",
+      "name": "Lukman Hakim, S.Si., M.Si",
+      "prodi": "Ilmu Matematika",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "d778009256c44c62fcd749ea512c58556772c7aded9fc5919f9bfd9a8420e3b2",
+      "user_salt": "c26d31ec0c5277e01086296e0dfca4c6",
+      "verifier_hash": "9ff9d4f9cd89b63af007a93bc380c3e3ae656e5e0814de02e92348d7071bee0d",
+      "name": "Mufidatul Islamiyah, S.SI., MT, S.Si., M.T",
+      "prodi": "Teknik Fisika",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "2a1fcd093db1c3e8f701eff757e302831492b025a623b80f3595996ac745d78b",
+      "user_salt": "ba4afe60682c7408001578a1a4955e3e",
+      "verifier_hash": "89f03ccfda43e00c1e3345cf1e6496b62a288f120ab49ef527da92a97c2fe0fe",
+      "name": "Muhammad Rofiq, S.T., M.T",
+      "prodi": "Teknik Elektro",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "de09fc7065d320a55a8a8608964077c87ea4bd2b0f9fd5568874a0a84ceec1a0",
+      "user_salt": "d89a53b28f55b4baabd0f061a9ebb710",
+      "verifier_hash": "ed7377261f42974f4f65419466f80a7793835c4cc4a714f2f00d28b4a7ffd7ff",
+      "name": "Fransiska Sisilia Mukti, S.T., M.T",
+      "prodi": "Teknik Elektro",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "a1cd97b1fefca4af50288ee91f213e8233997524a5e98ef206763dbfa23462f1",
+      "user_salt": "95e37f4a87c829a3e45a93ebdd4016f3",
+      "verifier_hash": "8b8ad5c01f2e4fbb62fa748d79bd1e39dd91aee50a8dad34c3faa50f666f0d19",
+      "name": "Dr. Siti Nurul Afiyah, S.Si., M.Si",
+      "prodi": "Matematika",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "abe3087fff3ee8f294b01e815eff5a6afff3b333798c7257506cd78cfa00964b",
+      "user_salt": "e0bf71f92f6416d6224000a7721b29ca",
+      "verifier_hash": "a55cbe7edd28a987b394b133da9038e604f9885d76284194db6bc0d583b49ad9",
+      "name": "Prof. Drs. R. Budi Prawoto, S.H.., M.Si",
+      "prodi": "Administrasi Publik",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "ded9ac705fc090114f9d0e67644ff0cb2f848e32a1b5b63fce343663404c0f75",
+      "user_salt": "05ceeb237aa69ebaa03c49783942bb92",
+      "verifier_hash": "ee59a80b32451b1d9d6b21487a58509894333a9050d8cebda46a934f73dfd642",
+      "name": "Dr. Christea Frisdiantara, M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "Pascasarjana",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "65104ebb71c0240beac435c81d863b94efe1716078c497c4a41765e65e10dfe5",
+      "user_salt": "ed4aa806a855a3c5b7c04dce71e3de83",
+      "verifier_hash": "30b377e9a6fc71083c355da31b9a004c581df5ba9a56719a208a376390ea6642",
+      "name": "Dr., Dra. Sudjilah, S.E.., M.E.",
+      "prodi": "Ekonomi Pembangunan",
+      "fakultas": "Pascasarjana",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "d8ffd8639bb419555b31989d662fb474176acad0537162c336d50d4b859a73d5",
+      "user_salt": "29cbd58afb3a4b71ed603c73bfcca668",
+      "verifier_hash": "cfafc6a461c7ce75ffe50af6ea242abd0055f47f32314e250e4667730ccb1cd5",
+      "name": "Yudistira Arya Sapoetra, S.Kom., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "113453ef140f34d6f649480d8e6c3ce91c06a09c0a4296fbb3982da92273ad3c",
+      "user_salt": "f61226b9e99ff6801feca6eaaaebd071",
+      "verifier_hash": "b045a55b5c49c988734cdcc2e44b3db3a22c6b3271dcec9cdb8d2c1ba95c76c5",
+      "name": "Dr. Theresia Pradiani, S.E.., M.M.",
+      "prodi": "Manajemen",
+      "fakultas": "Pascasarjana",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "584752f0caf108a197ccf7d9a364bc31e6c2a9c8966d1487671d4b6520ba2cba",
+      "user_salt": "46af8025c9b56e5a36e0c03fea11a4c6",
+      "verifier_hash": "b1c27279038b205d4f6ce29834173f70205c0ba8951846619ff8497faa75c998",
+      "name": "Aditya Hermawan, S.E.., M.S.Ak",
+      "prodi": "Akuntansi",
+      "fakultas": "FEB",
+      "role": "lecturer"
+    },
+    {
+      "user_hash": "c444fc7d8109dafb0c64d40d0cdc2c245033a3392df66f4140faa9ea988cabca",
+      "user_salt": "a74ef0cce974b8603bc025c7d8b21c48",
+      "verifier_hash": "cf70ac2977ddbe0c31f9efccdb1b502d6473a9a29691513ac06a176c079cc0d3",
+      "name": "Dr. Lia Farokhah, S.Kom., M.Eng",
+      "prodi": "Teknik Elektro",
+      "fakultas": "FTD",
+      "role": "lecturer"
+    }
+  ]
+}

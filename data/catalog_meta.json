@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-01T14:18:34Z",
+  "stats": {
+    "total_journals": 77838,
+    "by_issn_keys": 121201,
+    "by_title_keys": 76890,
+    "scopus_count": 49960,
+    "scopus_discontinued_count": 1194,
+    "sinta_count": 16614,
+    "doaj_count": 23677,
+    "diamond_oa_count": 14793,
+    "public_sinta34_count": 9093,
+    "scopus_by_quartile": {
+      "-": 1104,
+      "Q1": 9278,
+      "Q2": 8058,
+      "Q3": 7138,
+      "Q4": 6612
+    },
+    "sinta_by_rank": {
+      "S1": 263,
+      "S2": 1612,
+      "S3": 3278,
+      "S4": 5815,
+      "S5": 5344,
+      "S6": 302
+    }
+  },
+  "sources": [
+    {
+      "source": "scopus_excel",
+      "status": "ok",
+      "records_count": 1427,
+      "notes": "Merged from scopus_excel.jsonl",
+      "synced_at": "2026-12-01T14:18:34Z"
+    },
+    {
+      "source": "sinta",
+      "status": "ok",
+      "records_count": 16767,
+      "notes": "Merged from sinta_journals.jsonl",
+      "synced_at": "2026-12-01T14:18:34Z"
+    },
+    {
+      "source": "doaj",
+      "status": "ok",
+      "records_count": 23681,
+      "notes": "Merged from doaj.jsonl",
+      "synced_at": "2026-12-01T14:18:34Z"
+    },
+    {
+      "source": "scimagojr",
+      "status": "ok",
+      "records_count": 32193,
+      "notes": "Merged from scimagojr.jsonl",
+      "synced_at": "2026-12-01T14:18:34Z"
+    },
+    {
+      "source": "elsevier_discontinued",
+      "status": "ok",
+      "records_count": 1184,
+      "notes": "Merged from scopus_discontinued.jsonl",
+      "synced_at": "2026-12-01T14:18:34Z"
+    },
+    {
+      "source": "elsevier_scopus_list",
+      "status": "ok",
+      "records_count": 49233,
+      "notes": "Merged from scopus_elsevier_status.jsonl",
+      "synced_at": "2026-12-01T14:18:34Z"
+    }
+  ],
+  "artifacts": {
+    "sqlite_db": {
+      "path": "data/lyra.sqlite",
+      "bytes": 54042624
+    },
+    "reference_cache": {
+      "path": "public/api/v1/journals/reference-cache.json",
+      "bytes": 21590437
+    },
+    "public_sinta34": {
+      "path": "public/data/public_sinta34.json",
+      "bytes": 3946956
+    },
+    "lecturer_catalog": {
+      "sharded": true,
+      "files": [
+        {
+          "path": "public/data/lecturer_catalog_index.json",
+          "bytes": 2551
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_01.json",
+          "bytes": 3499334
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_02.json",
+          "bytes": 3499732
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_03.json",
+          "bytes": 3499280
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_04.json",
+          "bytes": 3499502
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_05.json",
+          "bytes": 3499055
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_06.json",
+          "bytes": 3499443
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_07.json",
+          "bytes": 3499681
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_08.json",
+          "bytes": 3499530
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_09.json",
+          "bytes": 3499609
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_10.json",
+          "bytes": 3499124
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_11.json",
+          "bytes": 3499458
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_12.json",
+          "bytes": 3499557
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_13.json",
+          "bytes": 3499969
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_14.json",
+          "bytes": 3499850
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_15.json",
+          "bytes": 3499366
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_16.json",
+          "bytes": 3499900
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_17.json",
+          "bytes": 3499772
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_18.json",
+          "bytes": 3499165
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_19.json",
+          "bytes": 3499396
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_20.json",
+          "bytes": 3499994
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_21.json",
+          "bytes": 3499921
+        },
+        {
+          "path": "public/data/lecturer_catalog_part_22.json",
+          "bytes": 812557
+        }
+      ]
+    }
+  }
+}

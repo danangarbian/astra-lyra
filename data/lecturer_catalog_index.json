@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-01T14:18:34Z",
+  "sharded": true,
+  "total": 77838,
+  "shard_count": 22,
+  "shards": [
+    {
+      "file": "lecturer_catalog_part_01.json",
+      "count": 3560,
+      "bytes": 3499334
+    },
+    {
+      "file": "lecturer_catalog_part_02.json",
+      "count": 3694,
+      "bytes": 3499732
+    },
+    {
+      "file": "lecturer_catalog_part_03.json",
+      "count": 3798,
+      "bytes": 3499280
+    },
+    {
+      "file": "lecturer_catalog_part_04.json",
+      "count": 3837,
+      "bytes": 3499502
+    },
+    {
+      "file": "lecturer_catalog_part_05.json",
+      "count": 3769,
+      "bytes": 3499055
+    },
+    {
+      "file": "lecturer_catalog_part_06.json",
+      "count": 3402,
+      "bytes": 3499443
+    },
+    {
+      "file": "lecturer_catalog_part_07.json",
+      "count": 3398,
+      "bytes": 3499681
+    },
+    {
+      "file": "lecturer_catalog_part_08.json",
+      "count": 3372,
+      "bytes": 3499530
+    },
+    {
+      "file": "lecturer_catalog_part_09.json",
+      "count": 3379,
+      "bytes": 3499609
+    },
+    {
+      "file": "lecturer_catalog_part_10.json",
+      "count": 3348,
+      "bytes": 3499124
+    },
+    {
+      "file": "lecturer_catalog_part_11.json",
+      "count": 3411,
+      "bytes": 3499458
+    },
+    {
+      "file": "lecturer_catalog_part_12.json",
+      "count": 3618,
+      "bytes": 3499557
+    },
+    {
+      "file": "lecturer_catalog_part_13.json",
+      "count": 3607,
+      "bytes": 3499969
+    },
+    {
+      "file": "lecturer_catalog_part_14.json",
+      "count": 3605,
+      "bytes": 3499850
+    },
+    {
+      "file": "lecturer_catalog_part_15.json",
+      "count": 3588,
+      "bytes": 3499366
+    },
+    {
+      "file": "lecturer_catalog_part_16.json",
+      "count": 3600,
+      "bytes": 3499900
+    },
+    {
+      "file": "lecturer_catalog_part_17.json",
+      "count": 3643,
+      "bytes": 3499772
+    },
+    {
+      "file": "lecturer_catalog_part_18.json",
+      "count": 4054,
+      "bytes": 3499165
+    },
+    {
+      "file": "lecturer_catalog_part_19.json",
+      "count": 4084,
+      "bytes": 3499396
+    },
+    {
+      "file": "lecturer_catalog_part_20.json",
+      "count": 4066,
+      "bytes": 3499994
+    },
+    {
+      "file": "lecturer_catalog_part_21.json",
+      "count": 4062,
+      "bytes": 3499921
+    },
+    {
+      "file": "lecturer_catalog_part_22.json",
+      "count": 943,
+      "bytes": 812557
+    }
+  ]
+}
