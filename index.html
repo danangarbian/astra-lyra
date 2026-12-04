@@ -46,6 +46,30 @@
 
   <main class="lyra-main">
     <div class="container">
+      <nav class="main-tab-bar" role="tablist" aria-label="Menu Utama Portal LYRA">
+        <button
+          type="button"
+          role="tab"
+          id="tabJournalsBtn"
+          class="main-tab is-active"
+          aria-selected="true"
+          aria-controls="journalsTabPanel"
+        >
+          📚 Direktori Jurnal (<span id="tabJournalCount">77.838</span>)
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tabConferencesBtn"
+          class="main-tab"
+          aria-selected="false"
+          aria-controls="conferencesTabPanel"
+        >
+          🎤 Konferensi / Call for Papers (<span id="tabConferenceCount">Aktif</span>)
+        </button>
+      </nav>
+
+      <section id="journalsTabPanel" role="tabpanel" aria-labelledby="tabJournalsBtn">
       <div id="shardProgressWrap" class="shard-progress" hidden>
         <div class="progress-track">
           <div id="shardProgressBar" class="progress-fill"></div>
@@ -179,6 +203,9 @@
 
       <section id="catalogGrid" class="catalog-grid" aria-live="polite"></section>
       <nav id="paginationBar" class="pagination-bar" aria-label="Navigasi Halaman Katalog"></nav>
+      </section>
+
+      <section id="conferencesTabPanel" role="tabpanel" aria-labelledby="tabConferencesBtn" hidden></section>
     </div>
   </main>
 

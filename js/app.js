@@ -15,6 +15,13 @@ import {
   sortJournals,
 } from "./catalog.js";
 import { calculateTimeline, resolveJournalTimings, todayIsoDate } from "./timeline.js";
+import {
+  CONFERENCES_PAGE_SIZE,
+  filterConferences,
+  loadConferences,
+  renderConferencesResultsHtml,
+  renderConferencesSection,
+} from "./conferences.js";
 
 const PAGE_SIZE = 24;
 
@@ -88,6 +95,7 @@ const auth = new AstraAuthAdapter({
 });
 
 const state = {
+  activeTab: "journals",
   isLecturerMode: false,
   allItems: [],
   filteredItems: [],
@@ -112,12 +120,37 @@ const state = {
     country: "all",
     lecturerSort: "enriched",
   },
+  conferences: {
+    loaded: false,
+    loading: false,
+    error: null,
+    data: null,
+    items: [],
+    filteredItems: [],
+    page: 1,
+    pageSize: CONFERENCES_PAGE_SIZE,
+    searchTimer: null,
+    filters: {
+      query: "",
+      facultyFit: "all",
+      region: "all",
+      deadlineWindow: "all",
+      sourceOrPublisher: "all",
+      sortBy: "deadline_asc",
+    },
+  },
 };
 
 const els = {};
 
 function cacheDom() {
   const ids = [
+    "tabJournalsBtn",
+    "tabConferencesBtn",
+    "tabJournalCount",
+    "tabConferenceCount",
+    "journalsTabPanel",
+    "conferencesTabPanel",
     "modeBadge",
     "authControls",
     "openLoginBtn",
@@ -579,6 +612,9 @@ async function enterLecturerMode() {
       },
     });
     state.meta = res.meta;
+    if (els.tabJournalCount && state.meta?.stats?.total_journals) {
+      els.tabJournalCount.textContent = Number(state.meta.stats.total_journals).toLocaleString("id-ID");
+    }
     renderHeroStats();
     populateDynamicFacets();
     applyFiltersAndRender({ resetPage: false });
@@ -750,6 +786,149 @@ function bindEvents() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   });
+
+  // Main tab switcher (Journals vs Conferences / CFP)
+  els.tabJournalsBtn?.addEventListener("click", () => switchMainTab("journals"));
+  els.tabConferencesBtn?.addEventListener("click", () => switchMainTab("conferences"));
+
+  // Delegated listeners for Conferences tab (preserves search input focus)
+  els.conferencesTabPanel?.addEventListener("input", (e) => {
+    if (e.target.id === "cfpSearchInput") {
+      clearTimeout(state.conferences.searchTimer);
+      const val = e.target.value;
+      state.conferences.searchTimer = setTimeout(() => {
+        state.conferences.filters.query = val;
+        applyConferencesFiltersAndRender({ resetPage: true });
+      }, 140);
+    }
+  });
+
+  els.conferencesTabPanel?.addEventListener("change", (e) => {
+    const id = e.target.id;
+    const val = e.target.value;
+    if (id === "cfpFilterFaculty") state.conferences.filters.facultyFit = val;
+    else if (id === "cfpFilterRegion") state.conferences.filters.region = val;
+    else if (id === "cfpFilterDeadline") state.conferences.filters.deadlineWindow = val;
+    else if (id === "cfpFilterSourcePub") state.conferences.filters.sourceOrPublisher = val;
+    else if (id === "cfpSortBy") state.conferences.filters.sortBy = val;
+    else return;
+    applyConferencesFiltersAndRender({ resetPage: true });
+  });
+
+  els.conferencesTabPanel?.addEventListener("click", (e) => {
+    if (e.target.closest("#cfpClearSearchBtn")) {
+      state.conferences.filters.query = "";
+      const inp = document.getElementById("cfpSearchInput");
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
+      applyConferencesFiltersAndRender({ resetPage: true });
+      return;
+    }
+    if (e.target.closest("#cfpResetFiltersBtn")) {
+      resetConferencesFilters();
+      return;
+    }
+    const pageBtn = e.target.closest("[data-cfp-page]");
+    if (pageBtn && !pageBtn.disabled) {
+      const next = Number(pageBtn.dataset.cfpPage);
+      if (Number.isFinite(next) && next >= 1) {
+        state.conferences.page = next;
+        renderConferencesResultsOnly();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+  });
+}
+
+function renderConferencesFull() {
+  if (!els.conferencesTabPanel) return;
+  els.conferencesTabPanel.innerHTML = renderConferencesSection(state.conferences);
+}
+
+function renderConferencesResultsOnly() {
+  const mount = document.getElementById("cfpResultsMount");
+  if (!mount) {
+    renderConferencesFull();
+    return;
+  }
+  mount.innerHTML = renderConferencesResultsHtml(state.conferences);
+}
+
+function applyConferencesFiltersAndRender({ resetPage = false, fullRender = false } = {}) {
+  if (resetPage) state.conferences.page = 1;
+  state.conferences.filteredItems = filterConferences(
+    state.conferences.items,
+    state.conferences.filters
+  );
+  if (fullRender) {
+    renderConferencesFull();
+  } else {
+    renderConferencesResultsOnly();
+  }
+}
+
+function resetConferencesFilters() {
+  state.conferences.filters = {
+    query: "",
+    facultyFit: "all",
+    region: "all",
+    deadlineWindow: "all",
+    sourceOrPublisher: "all",
+    sortBy: "deadline_asc",
+  };
+  const setVal = (id, v) => {
+    const el = document.getElementById(id);
+    if (el) el.value = v;
+  };
+  setVal("cfpSearchInput", "");
+  setVal("cfpFilterFaculty", "all");
+  setVal("cfpFilterRegion", "all");
+  setVal("cfpFilterDeadline", "all");
+  setVal("cfpFilterSourcePub", "all");
+  setVal("cfpSortBy", "deadline_asc");
+  applyConferencesFiltersAndRender({ resetPage: true });
+}
+
+async function ensureConferencesLoaded() {
+  if (state.conferences.loaded || state.conferences.loading) return;
+  state.conferences.loading = true;
+  state.conferences.error = null;
+  renderConferencesFull();
+  try {
+    const payload = await loadConferences();
+    state.conferences.data = payload;
+    state.conferences.items = payload.items;
+    state.conferences.loaded = true;
+    state.conferences.loading = false;
+    const totalActive = Number(payload.stats?.total_active ?? payload.items.length);
+    if (els.tabConferenceCount) {
+      els.tabConferenceCount.textContent = `${totalActive.toLocaleString("id-ID")} Aktif`;
+    }
+    applyConferencesFiltersAndRender({ resetPage: true, fullRender: true });
+  } catch (err) {
+    state.conferences.loading = false;
+    state.conferences.error = err?.message || "Gagal memuat data konferensi CFP.";
+    renderConferencesFull();
+  }
+}
+
+async function switchMainTab(tabName) {
+  const isConferences = tabName === "conferences";
+  state.activeTab = isConferences ? "conferences" : "journals";
+
+  els.tabJournalsBtn?.classList.toggle("is-active", !isConferences);
+  els.tabJournalsBtn?.setAttribute("aria-selected", isConferences ? "false" : "true");
+  els.tabConferencesBtn?.classList.toggle("is-active", isConferences);
+  els.tabConferencesBtn?.setAttribute("aria-selected", isConferences ? "true" : "false");
+
+  if (els.journalsTabPanel) els.journalsTabPanel.hidden = isConferences;
+  if (els.conferencesTabPanel) els.conferencesTabPanel.hidden = !isConferences;
+
+  if (isConferences) {
+    await ensureConferencesLoaded();
+  }
 }
 
 function resetAllFilters() {
