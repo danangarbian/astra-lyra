@@ -208,6 +208,7 @@ export function filterJournals(items, filters, isLecturerMode) {
     const tier = filters.sintaTier || "all";
     const diamondOnly = Boolean(filters.diamondOnly);
     const doajOnly = Boolean(filters.doajOnly);
+    const discontinuedOnly = Boolean(filters.discontinuedOnly);
 
     const out = [];
     for (let i = 0; i < items.length; i += 1) {
@@ -215,6 +216,7 @@ export function filterJournals(items, filters, isLecturerMode) {
       if (tier !== "all" && it.sinta_rank !== tier) continue;
       if (diamondOnly && !it.diamond_oa) continue;
       if (doajOnly && !it.doaj) continue;
+      if (discontinuedOnly && !it._isDisc) continue;
       if (qTokens.length > 0) {
         let matched = true;
         for (let t = 0; t < qTokens.length; t += 1) {

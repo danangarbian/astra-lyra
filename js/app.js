@@ -102,6 +102,7 @@ const state = {
     sintaTier: "all",
     diamondOnly: false,
     doajOnly: false,
+    discontinuedOnly: false,
     studentSort: "rank_title",
     // Lecturer filters
     indexScope: "all",
@@ -130,6 +131,9 @@ function cacheDom() {
     "shardProgressText",
     "searchInput",
     "clearSearchBtn",
+    "quickDiscontinuedChip",
+    "quickDiscontinuedCount",
+    "quickDiscontinuedHint",
     "studentFilters",
     "lecturerFilters",
     "filterSintaTier",
@@ -188,6 +192,45 @@ function updateHeaderUi() {
   }
 }
 
+function syncDiscontinuedChipUi() {
+  if (!els.quickDiscontinuedChip) return;
+  const isActive = state.isLecturerMode
+    ? state.filters.indexScope === "scopus_discontinued"
+    : Boolean(state.filters.discontinuedOnly);
+
+  const metaDisc = state.meta?.stats?.scopus_discontinued_count;
+  const loadedDisc = state.allItems.filter(isDiscontinued).length;
+  const discCount = state.isLecturerMode ? (metaDisc ?? loadedDisc) : loadedDisc;
+
+  els.quickDiscontinuedChip.classList.toggle("is-active", isActive);
+  els.quickDiscontinuedChip.setAttribute("aria-pressed", isActive ? "true" : "false");
+  if (els.quickDiscontinuedCount) {
+    els.quickDiscontinuedCount.textContent = Number(discCount).toLocaleString("id-ID");
+  }
+
+  if (!els.quickDiscontinuedHint) return;
+  if (state.isLecturerMode) {
+    els.quickDiscontinuedHint.textContent = isActive
+      ? "Filter aktif (sinkron dengan Cakupan Indeks: Scopus Discontinued)."
+      : "Klik untuk menyaring daftar peringatan Scopus Discontinued secara cepat.";
+    return;
+  }
+
+  if (discCount === 0) {
+    if (isActive) {
+      els.quickDiscontinuedHint.innerHTML =
+        '0 jurnal SINTA 3–4 berstatus Scopus Discontinued. Untuk mengakses 1.194 daftar Discontinued penuh, silakan <button type="button" id="hintLoginBtn" class="inline-link-btn">Login Dosen (SSO ASTRA)</button>.';
+    } else {
+      els.quickDiscontinuedHint.textContent =
+        "Mode publik (SINTA 3–4): 0 jurnal berstatus Scopus Discontinued. Daftar penuh 1.194 jurnal Discontinued tersedia setelah Login Dosen.";
+    }
+  } else {
+    els.quickDiscontinuedHint.textContent = isActive
+      ? `Menampilkan ${discCount.toLocaleString("id-ID")} jurnal SINTA 3–4 berstatus Scopus Discontinued.`
+      : `Tercatat ${discCount.toLocaleString("id-ID")} jurnal SINTA 3–4 berstatus Scopus Discontinued.`;
+  }
+}
+
 function renderHeroStats() {
   if (!state.isLecturerMode) {
     const total = state.allItems.length;
@@ -200,6 +243,7 @@ function renderHeroStats() {
       <div class="stat-chip"><span class="stat-val">${s4.toLocaleString("id-ID")}</span><span class="stat-lbl">SINTA 4</span></div>
       <div class="stat-chip"><span class="stat-val">${diamond.toLocaleString("id-ID")}</span><span class="stat-lbl">Diamond OA</span></div>
     `;
+    syncDiscontinuedChipUi();
     return;
   }
 
@@ -217,6 +261,7 @@ function renderHeroStats() {
     <div class="stat-chip"><span class="stat-val">${Number(sinta).toLocaleString("id-ID")}</span><span class="stat-lbl">SINTA 1–6</span></div>
     <div class="stat-chip"><span class="stat-val">${Number(diamond).toLocaleString("id-ID")}</span><span class="stat-lbl">Diamond OA</span></div>
   `;
+  syncDiscontinuedChipUi();
 }
 
 function populateDynamicFacets() {
@@ -256,12 +301,22 @@ function renderCatalogView() {
       : `Menampilkan ${startIdx.toLocaleString("id-ID")}–${endIdx.toLocaleString("id-ID")} dari ${paged.total.toLocaleString("id-ID")} jurnal (Halaman ${paged.page} / ${paged.totalPages})`;
 
   if (paged.items.length === 0) {
-    els.catalogGrid.innerHTML = `
-      <div class="empty-state">
-        <p class="empty-title">Tidak ditemukan jurnal yang cocok</p>
-        <p class="empty-desc">Coba ubah kata kunci pencarian, hapus sebagian filter, atau periksa ejaan ISSN.</p>
-      </div>
-    `;
+    if (!state.isLecturerMode && state.filters.discontinuedOnly) {
+      const publicTotal = state.allItems.length.toLocaleString("id-ID");
+      els.catalogGrid.innerHTML = `
+        <div class="empty-state">
+          <p class="empty-title">0 jurnal berstatus Scopus Discontinued di katalog publik SINTA 3–4</p>
+          <p class="empty-desc">Seluruh ${publicTotal} jurnal pada mode terbuka SINTA 3 &amp; 4 tidak tercatat dalam daftar Scopus Discontinued. Masuk sebagai Dosen (SSO ASTRA) untuk memeriksa daftar lengkap 1.194 jurnal Scopus Discontinued.</p>
+        </div>
+      `;
+    } else {
+      els.catalogGrid.innerHTML = `
+        <div class="empty-state">
+          <p class="empty-title">Tidak ditemukan jurnal yang cocok</p>
+          <p class="empty-desc">Coba ubah kata kunci pencarian, hapus sebagian filter, atau periksa ejaan ISSN.</p>
+        </div>
+      `;
+    }
     els.paginationBar.innerHTML = "";
     return;
   }
@@ -602,6 +657,25 @@ function bindEvents() {
     els.searchInput.focus();
   });
 
+  // Quick-filter chip: Scopus Discontinued (works in both modes)
+  els.quickDiscontinuedChip?.addEventListener("click", () => {
+    if (state.isLecturerMode) {
+      state.filters.indexScope =
+        state.filters.indexScope === "scopus_discontinued" ? "all" : "scopus_discontinued";
+      els.filterIndexScope.value = state.filters.indexScope;
+    } else {
+      state.filters.discontinuedOnly = !state.filters.discontinuedOnly;
+    }
+    syncDiscontinuedChipUi();
+    applyFiltersAndRender({ resetPage: true });
+  });
+
+  els.quickDiscontinuedHint?.addEventListener("click", (e) => {
+    if (e.target.closest("#hintLoginBtn")) {
+      openLoginModal();
+    }
+  });
+
   // Student filter events
   els.filterSintaTier.addEventListener("change", () => {
     state.filters.sintaTier = els.filterSintaTier.value;
@@ -623,6 +697,7 @@ function bindEvents() {
   // Lecturer filter events
   els.filterIndexScope.addEventListener("change", () => {
     state.filters.indexScope = els.filterIndexScope.value;
+    syncDiscontinuedChipUi();
     applyFiltersAndRender({ resetPage: true });
   });
   els.filterQuartile.addEventListener("change", () => {
@@ -682,6 +757,7 @@ function resetAllFilters() {
   state.filters.sintaTier = "all";
   state.filters.diamondOnly = false;
   state.filters.doajOnly = false;
+  state.filters.discontinuedOnly = false;
   state.filters.studentSort = "rank_title";
   state.filters.indexScope = "all";
   state.filters.quartile = "all";
@@ -701,6 +777,7 @@ function resetAllFilters() {
   els.filterSubject.value = "all";
   els.filterCountry.value = "all";
   els.sortLecturer.value = "enriched";
+  syncDiscontinuedChipUi();
 }
 
 async function init() {

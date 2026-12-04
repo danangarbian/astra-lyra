@@ -10,6 +10,16 @@
 <body>
   <header class="lyra-header">
     <div class="container">
+      <nav class="constellation-bar" aria-label="App Switcher Konstelasi ASTRA">
+        <span class="constellation-label">Konstelasi ASTRA</span>
+        <div class="constellation-links">
+          <a class="constellation-link" href="https://danangarbian.github.io/astra-lppm/" target="_blank" rel="noopener noreferrer">ASTRA Web</a>
+          <a class="constellation-link" href="https://danangarbian.github.io/astra-vega/" target="_blank" rel="noopener noreferrer">VEGA Web</a>
+          <a class="constellation-link is-active" href="https://danangarbian.github.io/astra-lyra/" aria-current="page">LYRA</a>
+          <a class="constellation-link constellation-download" href="https://danangarbian.github.io/astra-vega/downloads/VEGA_Extension_v3.0.0.zip" target="_blank" rel="noopener noreferrer">⬇ Unduh VEGA Ext v3.0.0</a>
+        </div>
+      </nav>
+
       <div class="header-top">
         <div class="brand-wrap">
           <img src="assets/lyra-emblem.png" alt="Logo LYRA" class="brand-emblem" width="56" height="56" />
@@ -53,6 +63,21 @@
             autocomplete="off"
           />
           <button type="button" id="clearSearchBtn" class="btn btn-secondary">Bersihkan</button>
+        </div>
+
+        <div class="quick-filter-bar" aria-label="Filter Cepat Status Jurnal">
+          <span class="quick-filter-label">Filter Cepat:</span>
+          <button
+            type="button"
+            id="quickDiscontinuedChip"
+            class="quick-chip quick-chip-danger"
+            aria-pressed="false"
+            title="Filter jurnal berstatus Scopus Discontinued"
+          >
+            <span>⚠️ Scopus Discontinued</span>
+            <span id="quickDiscontinuedCount" class="quick-chip-count">0</span>
+          </button>
+          <span id="quickDiscontinuedHint" class="quick-filter-hint"></span>
         </div>
 
         <!-- Filter Mode Mahasiswa (Hanya SINTA 3 & 4) -->
@@ -158,8 +183,17 @@
   </main>
 
   <footer class="lyra-footer">
-    <div class="container">
-      LYRA Portal — LP2M Institut Teknologi dan Bisnis Asia Malang • Bagian dari Ekosistem ASTRA &amp; VEGA
+    <div class="container footer-inner">
+      <span>LYRA Portal — LP2M Institut Teknologi dan Bisnis Asia Malang</span>
+      <span class="footer-sep" aria-hidden="true">•</span>
+      <span class="footer-links">
+        Bagian dari Ekosistem:
+        <a href="https://danangarbian.github.io/astra-lppm/" target="_blank" rel="noopener noreferrer">ASTRA Web</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://danangarbian.github.io/astra-vega/" target="_blank" rel="noopener noreferrer">VEGA Web</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://danangarbian.github.io/astra-vega/downloads/VEGA_Extension_v3.0.0.zip" target="_blank" rel="noopener noreferrer">Unduh VEGA Ext v3.0.0</a>
+      </span>
     </div>
   </footer>
 
