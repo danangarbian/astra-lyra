@@ -14,7 +14,7 @@ Portal direktori jurnal & *knowledge base* ekosistem **ASTRA** — **LP2M Instit
 
 ## Mode Akses
 - **Tanpa Login (Mahasiswa & Umum)**: Akses terbuka khusus **9,093 jurnal SINTA 3 & SINTA 4**.
-- **Login Dosen (NUPTK — SSO-Ready `AstraAuthAdapter`)**: Membuka seluruh katalog Scopus Q1–Q4, Peringatan *Discontinued*, SINTA 1–6, APC/Diamond OA, link resmi, dan Kalkulator Estimasi Timeline Publikasi.
+- **Login Dosen (NIDN / NUPTK — SSO-Ready `AstraAuthAdapter`)**: Membuka seluruh katalog Scopus Q1–Q4, Peringatan *Discontinued*, SINTA 1–6, APC/Diamond OA, link resmi, dan Kalkulator Estimasi Timeline Publikasi.
 
 ## Endpoint Cache untuk VEGA Extension
 - `api/v1/journals/reference-cache.json`

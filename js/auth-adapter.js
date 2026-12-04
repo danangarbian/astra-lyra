@@ -2,15 +2,19 @@
  * AstraAuthAdapter — SSO-Ready Authentication Adapter for LYRA Portal.
  *
  * Modes:
- * - "local_hash": Verifies NUPTK + password offline/static via Web Crypto PBKDF2-SHA256
+ * - "local_hash": Verifies NIDN or NUPTK + password offline/static via Web Crypto PBKDF2-SHA256
  *   against data/auth_directory.json (byte-for-byte identical to scripts/build_auth_directory.py).
  * - "astra_sso": Reserved interface for future Laravel ASTRA SSO token exchange.
  *
- * SECURITY: Never embeds password hints, raw passwords, or NUPTK directories in code.
+ * SECURITY: Never embeds password hints, raw passwords, or NIDN/NUPTK directories in code.
  */
 
 const DEFAULT_ITERATIONS = 100_000;
 const textEncoder = new TextEncoder();
+
+export function normalizeIdentifier(identifier) {
+  return String(identifier ?? "").trim().replace(/[\s-]+/g, "");
+}
 
 function getSubtleCrypto() {
   const subtle = globalThis.crypto?.subtle;
@@ -62,57 +66,87 @@ export async function pbkdf2Sha256Hex(secretMaterial, saltMaterial, iterations =
   return bytesToHex(derivedBits);
 }
 
-export async function deriveUserHash(nuptk, directorySalt, iterations = DEFAULT_ITERATIONS) {
-  return pbkdf2Sha256Hex(String(nuptk).trim(), String(directorySalt), iterations);
+export async function deriveUserHash(identifier, directorySalt, iterations = DEFAULT_ITERATIONS) {
+  const cleanId = normalizeIdentifier(identifier);
+  return pbkdf2Sha256Hex(cleanId, String(directorySalt), iterations);
 }
 
 export async function deriveVerifierHash(
-  nuptk,
+  identifier,
   password,
   directorySalt,
   userSalt,
   iterations = DEFAULT_ITERATIONS
 ) {
-  const cleanNuptk = String(nuptk).trim();
-  return pbkdf2Sha256Hex(`${cleanNuptk}:${password}`, `${directorySalt}:${userSalt}`, iterations);
+  const cleanId = normalizeIdentifier(identifier);
+  return pbkdf2Sha256Hex(`${cleanId}:${password}`, `${directorySalt}:${userSalt}`, iterations);
 }
 
-export async function verifyAgainstDirectory(directoryPayload, usernameNuptk, password) {
-  const nuptk = String(usernameNuptk ?? "").trim();
+function findMatchingCredential(entries, userHash) {
+  for (const item of entries) {
+    if (!item || typeof item !== "object") continue;
+    if (constantTimeEqualHex(item.user_hash, userHash)) {
+      return {
+        entry: item,
+        credential: {
+          user_salt: item.user_salt,
+          verifier_hash: item.verifier_hash,
+        },
+      };
+    }
+    if (Array.isArray(item.alt_credentials)) {
+      for (const alt of item.alt_credentials) {
+        if (alt && constantTimeEqualHex(alt.user_hash, userHash)) {
+          return {
+            entry: item,
+            credential: {
+              user_salt: alt.user_salt,
+              verifier_hash: alt.verifier_hash,
+            },
+          };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+export async function verifyAgainstDirectory(directoryPayload, usernameIdentifier, password) {
+  const identifier = normalizeIdentifier(usernameIdentifier);
   const pwd = String(password ?? "");
-  if (!nuptk || !pwd) {
-    return { ok: false, error: "Username (NUPTK) dan kata sandi wajib diisi." };
+  if (!identifier || !pwd) {
+    return { ok: false, error: "NIDN / NUPTK dan kata sandi wajib diisi." };
   }
   if (!directoryPayload || !Array.isArray(directoryPayload.entries) || !directoryPayload.salt) {
     return { ok: false, error: "Format direktori autentikasi tidak valid." };
   }
 
   const iterations = Number(directoryPayload.iterations) || DEFAULT_ITERATIONS;
-  const userHash = await deriveUserHash(nuptk, directoryPayload.salt, iterations);
-  const entry = directoryPayload.entries.find((item) => constantTimeEqualHex(item.user_hash, userHash));
+  const userHash = await deriveUserHash(identifier, directoryPayload.salt, iterations);
+  const matched = findMatchingCredential(directoryPayload.entries, userHash);
 
-  if (!entry) {
-    return { ok: false, error: "NUPTK atau kata sandi tidak sesuai." };
+  if (!matched || !matched.credential?.user_salt || !matched.credential?.verifier_hash) {
+    return { ok: false, error: "NIDN / NUPTK atau kata sandi tidak sesuai." };
   }
 
   const candidateVerifier = await deriveVerifierHash(
-    nuptk,
+    identifier,
     pwd,
     directoryPayload.salt,
-    entry.user_salt,
+    matched.credential.user_salt,
     iterations
   );
-  if (!constantTimeEqualHex(candidateVerifier, entry.verifier_hash)) {
-    return { ok: false, error: "NUPTK atau kata sandi tidak sesuai." };
+  if (!constantTimeEqualHex(candidateVerifier, matched.credential.verifier_hash)) {
+    return { ok: false, error: "NIDN / NUPTK atau kata sandi tidak sesuai." };
   }
 
   return {
     ok: true,
     profile: {
-      name: entry.name || "Dosen ITB Asia",
-      prodi: entry.prodi || "",
-      fakultas: entry.fakultas || "",
-      role: entry.role || "lecturer",
+      name: matched.entry.name || "Dosen ITB Asia",
+      prodi: matched.entry.prodi || "",
+      fakultas: matched.entry.fakultas || "",
+      role: matched.entry.role || "lecturer",
     },
   };
 }
@@ -190,7 +224,7 @@ export class AstraAuthAdapter {
     return this._directoryCache;
   }
 
-  async login(usernameNuptk, password) {
+  async login(usernameIdentifier, password) {
     if (this.mode === "astra_sso") {
       if (!this.ssoEndpoint) {
         return { ok: false, error: "Endpoint SSO ASTRA belum dikonfigurasi." };
@@ -199,7 +233,7 @@ export class AstraAuthAdapter {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         credentials: "include",
-        body: JSON.stringify({ username: String(usernameNuptk ?? "").trim(), password }),
+        body: JSON.stringify({ username: normalizeIdentifier(usernameIdentifier), password }),
       });
       if (!resp.ok) {
         return { ok: false, error: `Autentikasi SSO ASTRA gagal (HTTP ${resp.status}).` };
@@ -219,7 +253,7 @@ export class AstraAuthAdapter {
 
     try {
       const directory = await this._loadDirectory();
-      const result = await verifyAgainstDirectory(directory, usernameNuptk, password);
+      const result = await verifyAgainstDirectory(directory, usernameIdentifier, password);
       if (!result.ok) {
         return result;
       }
