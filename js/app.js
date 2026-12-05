@@ -25,6 +25,15 @@ import {
 
 const PAGE_SIZE = 24;
 
+const ICON_ALERT =
+  '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+const ICON_INFO =
+  '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+const ICON_GEM =
+  '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M2 9h20"/></svg>';
+const ICON_EXTERNAL =
+  '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+
 export function escapeHtml(value) {
   if (value === null || value === undefined) return "";
   return String(value)
@@ -63,30 +72,30 @@ function fmtApc(journal) {
   if (journal.diamond_oa) return "Bebas APC (Diamond OA)";
   if (journal.apc_info) return journal.apc_info;
   if (journal.apc_idr != null) {
-    return journal.apc_idr === 0 ? "Rp 0" : `Rp ${Number(journal.apc_idr).toLocaleString("id-ID")}`;
+    return journal.apc_idr === 0 ? "Rp0" : `Rp${Number(journal.apc_idr).toLocaleString("id-ID")}`;
   }
   return "Belum terdata";
 }
 
-function buildBadgesHtml(j) {
+function buildBadgesHtml(j, { maxBadges = 3 } = {}) {
   const badges = [];
+  if (isDiscontinued(j)) {
+    badges.push(`<span class="badge badge-discontinued">${ICON_ALERT}<span>Discontinued</span></span>`);
+  } else if (isInactiveScopus(j)) {
+    badges.push(`<span class="badge badge-inactive">Scopus Inactive</span>`);
+  }
   if (j.quartile && ["Q1", "Q2", "Q3", "Q4"].includes(j.quartile)) {
     badges.push(`<span class="badge badge-${escapeHtml(j.quartile.toLowerCase())}">${escapeHtml(j.quartile)}</span>`);
   }
   if (j.sinta_rank && /^S[1-6]$/.test(j.sinta_rank)) {
     badges.push(`<span class="badge badge-${escapeHtml(j.sinta_rank.toLowerCase())}">SINTA ${escapeHtml(j.sinta_rank.slice(1))}</span>`);
   }
-  if (isDiscontinued(j)) {
-    badges.push(`<span class="badge badge-discontinued">⚠ Discontinued</span>`);
-  } else if (isInactiveScopus(j)) {
-    badges.push(`<span class="badge badge-inactive">Scopus Inactive</span>`);
-  }
   if (j.diamond_oa) {
-    badges.push(`<span class="badge badge-diamond">💎 Diamond OA</span>`);
+    badges.push(`<span class="badge badge-diamond">${ICON_GEM}<span>Diamond OA</span></span>`);
   } else if (j.doaj) {
     badges.push(`<span class="badge badge-doaj">DOAJ</span>`);
   }
-  return badges.join("");
+  return Number.isFinite(maxBadges) ? badges.slice(0, maxBadges).join("") : badges.join("");
 }
 
 const auth = new AstraAuthAdapter({
@@ -104,6 +113,7 @@ const state = {
   loadAbort: null,
   meta: null,
   activeJournal: null,
+  lastFocusedElement: null,
   filters: {
     query: "",
     // Student filters
@@ -340,6 +350,10 @@ function renderCatalogView() {
         <div class="empty-state">
           <p class="empty-title">0 jurnal berstatus Scopus Discontinued di katalog publik SINTA 3–4</p>
           <p class="empty-desc">Seluruh ${publicTotal} jurnal pada mode terbuka SINTA 3 &amp; 4 tidak tercatat dalam daftar Scopus Discontinued. Masuk sebagai Dosen (SSO ASTRA) untuk memeriksa daftar lengkap 1.194 jurnal Scopus Discontinued.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-secondary" data-action="reset-journal-filters">Reset Filter</button>
+            <button type="button" class="btn btn-gold" data-action="open-login">Login Dosen (SSO ASTRA)</button>
+          </div>
         </div>
       `;
     } else {
@@ -347,6 +361,9 @@ function renderCatalogView() {
         <div class="empty-state">
           <p class="empty-title">Tidak ditemukan jurnal yang cocok</p>
           <p class="empty-desc">Coba ubah kata kunci pencarian, hapus sebagian filter, atau periksa ejaan ISSN.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-secondary" data-action="reset-journal-filters">Reset Filter</button>
+          </div>
         </div>
       `;
     }
@@ -378,7 +395,7 @@ function renderCatalogView() {
 
       return `
         <article class="journal-card ${j._isDisc ? "journal-card-discontinued" : ""}" data-journal-id="${escapeHtml(String(j.id))}" tabindex="0" role="button" aria-label="Lihat detail ${escapeHtml(j.title)}">
-          <div class="card-badges">${buildBadgesHtml(j)}</div>
+          <div class="card-badges">${buildBadgesHtml(j, { maxBadges: 3 })}</div>
           <h3 class="card-title">${escapeHtml(j.title)}</h3>
           <p class="card-org">${escapeHtml(publisherOrInst)}</p>
           <p class="card-meta">${escapeHtml(issns || "ISSN tidak tercantum")}</p>
@@ -419,19 +436,46 @@ function renderPagination(current, totalPages) {
   els.paginationBar.innerHTML = buttons.join("");
 }
 
+function getFocusableElements(container) {
+  if (!container) return [];
+  const selector =
+    'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  return Array.from(container.querySelectorAll(selector)).filter((el) => {
+    return !el.hidden && el.offsetParent !== null;
+  });
+}
+
+function trapModalFocus(modalEl, e) {
+  if (e.key !== "Tab" || !modalEl || modalEl.hidden) return;
+  const focusables = getFocusableElements(modalEl);
+  if (focusables.length === 0) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (e.shiftKey) {
+    if (document.activeElement === first || !modalEl.contains(document.activeElement)) {
+      e.preventDefault();
+      last.focus();
+    }
+  } else if (document.activeElement === last || !modalEl.contains(document.activeElement)) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
 function openDetailModal(journalId) {
   const j = state.allItems.find((item) => String(item.id) === String(journalId));
   if (!j) return;
+  state.lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   state.activeJournal = j;
 
   const discBanner = isDiscontinued(j)
     ? `<div class="alert-discontinued" role="alert">
-         <strong>⚠ PERINGATAN: JURNAL DISCONTINUED DI SCOPUS</strong>
+         <strong>${ICON_ALERT}<span>PERINGATAN: JURNAL DISCONTINUED DI SCOPUS</span></strong>
          <p>Status tercatat: <code>${escapeHtml(j.scopus_status)}</code>. Jangan gunakan jurnal ini untuk target pemenuhan syarat publikasi Scopus aktif sebelum verifikasi resmi Elsevier.</p>
        </div>`
     : isInactiveScopus(j)
       ? `<div class="alert-inactive" role="status">
-           <strong>ℹ Catatan Status Scopus Inactive</strong>
+           <strong>${ICON_INFO}<span>Catatan Status Scopus Inactive</span></strong>
            <p>Status tercatat: <code>${escapeHtml(j.scopus_status)}</code>${j.scopus_coverage ? ` (Coverage: ${escapeHtml(j.scopus_coverage)})` : ""}.</p>
          </div>`
       : "";
@@ -448,7 +492,7 @@ function openDetailModal(journalId) {
     ? `<div class="detail-links">${linksList
         .map(
           (l) =>
-            `<a class="ext-link ${l.cls}" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} ↗</a>`
+            `<a class="ext-link ${l.cls}" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(l.label)}</span>${ICON_EXTERNAL}</a>`
         )
         .join("")}</div>`
     : `<p class="muted-note">Belum ada tautan eksternal terverifikasi untuk jurnal ini.</p>`;
@@ -459,7 +503,7 @@ function openDetailModal(journalId) {
   els.detailModalBody.innerHTML = `
     ${discBanner}
     <div class="detail-header">
-      <div class="card-badges">${buildBadgesHtml(j)}</div>
+      <div class="card-badges">${buildBadgesHtml(j, { maxBadges: Infinity })}</div>
       <h2 id="detailModalTitle" class="detail-title">${escapeHtml(j.title)}</h2>
       <p class="detail-subtitle">${escapeHtml(j.institution || j.publisher || "Penerbit belum terdata")}${j.country ? ` • ${escapeHtml(j.country)}` : ""}</p>
     </div>
@@ -480,30 +524,30 @@ function openDetailModal(journalId) {
     </div>
 
     <div class="detail-section">
-      <h4>Bidang Ilmu & Subjek</h4>
+      <h3>Bidang Ilmu &amp; Subjek</h3>
       <p>${escapeHtml([j.subject_area || j.subject, j.subject_category].filter(Boolean).join(" — ") || "Belum terdata")}</p>
     </div>
 
     <div class="detail-section">
-      <h4>Tautan Resmi Terverifikasi</h4>
+      <h3>Tautan Resmi Terverifikasi</h3>
       ${linksHtml}
     </div>
 
     <div class="timeline-box">
       <div class="timeline-head">
-        <h4>Kalkulator Estimasi Timeline Publikasi</h4>
+        <h3>Kalkulator Estimasi Timeline Publikasi</h3>
         <span class="timeline-source-tag">${escapeHtml(timings.sourceLabel)}</span>
       </div>
       <div class="timeline-inputs">
-        <label>
+        <label for="calcSubmitDate">
           <span>Tanggal Rencana Submit</span>
           <input type="date" id="calcSubmitDate" value="${escapeHtml(defaultSubmit)}" />
         </label>
-        <label>
+        <label for="calcReviewWeeks">
           <span>Lama Review (minggu)</span>
           <input type="number" id="calcReviewWeeks" min="0" step="0.5" value="${escapeHtml(String(timings.reviewWeeks))}" />
         </label>
-        <label>
+        <label for="calcProdWeeks">
           <span>Accepted → Terbit (minggu)</span>
           <input type="number" id="calcProdWeeks" min="0" step="0.5" value="${escapeHtml(String(timings.acceptToPubWeeks))}" />
         </label>
@@ -536,14 +580,21 @@ function openDetailModal(journalId) {
 
   els.detailModal.hidden = false;
   document.body.classList.add("modal-open");
+  els.closeDetailModalBtn?.focus();
 }
 
 function closeDetailModal() {
   els.detailModal.hidden = true;
   document.body.classList.remove("modal-open");
+  const target = state.lastFocusedElement;
+  state.lastFocusedElement = null;
+  if (target && typeof target.focus === "function" && target.isConnected) {
+    target.focus();
+  }
 }
 
 function openLoginModal() {
+  state.lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   els.loginErrorBox.hidden = true;
   els.loginErrorBox.textContent = "";
   els.loginForm.reset();
@@ -557,6 +608,11 @@ function openLoginModal() {
 function closeLoginModal() {
   els.loginModal.hidden = true;
   document.body.classList.remove("modal-open");
+  const target = state.lastFocusedElement;
+  state.lastFocusedElement = null;
+  if (target && typeof target.focus === "function" && target.isConnected) {
+    target.focus();
+  }
 }
 
 async function enterPublicStudentMode() {
@@ -573,7 +629,15 @@ async function enterPublicStudentMode() {
     renderHeroStats();
     applyFiltersAndRender({ resetPage: true });
   } catch (err) {
-    els.catalogGrid.innerHTML = `<div class="empty-state"><p class="empty-title">Gagal memuat katalog</p><p class="empty-desc">${escapeHtml(err?.message || "Periksa server HTTP lokal.")}</p></div>`;
+    els.catalogGrid.innerHTML = `
+      <div class="empty-state" role="alert">
+        <p class="empty-title">Gagal memuat katalog</p>
+        <p class="empty-desc">${escapeHtml(err?.message || "Periksa server HTTP lokal.")}</p>
+        <div class="empty-actions">
+          <button type="button" class="btn btn-secondary" data-action="retry-load-journals">Muat Ulang Katalog</button>
+        </div>
+      </div>
+    `;
   }
 }
 
@@ -644,6 +708,11 @@ function bindEvents() {
     if (e.key === "Escape") {
       if (!els.detailModal.hidden) closeDetailModal();
       else if (!els.loginModal.hidden) closeLoginModal();
+      return;
+    }
+    if (e.key === "Tab") {
+      if (!els.detailModal.hidden) trapModalFocus(els.detailModal, e);
+      else if (!els.loginModal.hidden) trapModalFocus(els.loginModal, e);
     }
   });
 
@@ -763,6 +832,20 @@ function bindEvents() {
   });
 
   els.catalogGrid.addEventListener("click", (e) => {
+    const actionBtn = e.target.closest("[data-action]");
+    if (actionBtn) {
+      const action = actionBtn.dataset.action;
+      if (action === "reset-journal-filters") {
+        resetAllFilters();
+        applyFiltersAndRender({ resetPage: true });
+        els.searchInput?.focus();
+      } else if (action === "open-login") {
+        openLoginModal();
+      } else if (action === "retry-load-journals") {
+        enterPublicStudentMode();
+      }
+      return;
+    }
     const card = e.target.closest("[data-journal-id]");
     if (card) openDetailModal(card.dataset.journalId);
   });
@@ -826,8 +909,14 @@ function bindEvents() {
       applyConferencesFiltersAndRender({ resetPage: true });
       return;
     }
-    if (e.target.closest("#cfpResetFiltersBtn")) {
+    if (e.target.closest("#cfpResetFiltersBtn") || e.target.closest('[data-action="reset-cfp-filters"]')) {
       resetConferencesFilters();
+      document.getElementById("cfpSearchInput")?.focus();
+      return;
+    }
+    if (e.target.closest("#cfpRetryBtn")) {
+      state.conferences.loaded = false;
+      ensureConferencesLoaded();
       return;
     }
     const pageBtn = e.target.closest("[data-cfp-page]");

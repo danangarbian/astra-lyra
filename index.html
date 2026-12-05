@@ -10,13 +10,13 @@
 <body>
   <header class="lyra-header">
     <div class="container">
-      <nav class="constellation-bar" aria-label="App Switcher Konstelasi ASTRA">
-        <span class="constellation-label">Konstelasi ASTRA</span>
+      <nav class="constellation-bar" aria-label="App Switcher Ekosistem ASTRA">
+        <span class="constellation-label">Ekosistem ASTRA</span>
         <div class="constellation-links">
-          <a class="constellation-link" href="https://danangarbian.github.io/astra-lppm/" target="_blank" rel="noopener noreferrer">ASTRA Web</a>
-          <a class="constellation-link" href="https://danangarbian.github.io/astra-vega/" target="_blank" rel="noopener noreferrer">VEGA Web</a>
-          <a class="constellation-link is-active" href="https://danangarbian.github.io/astra-lyra/" aria-current="page">LYRA</a>
-          <a class="constellation-link constellation-download" href="https://danangarbian.github.io/astra-vega/downloads/VEGA_Extension_v3.0.0.zip" target="_blank" rel="noopener noreferrer">⬇ Unduh VEGA Ext v3.0.0</a>
+          <a class="constellation-link" href="https://danangarbian.github.io/astra-lppm/" target="_blank" rel="noopener noreferrer" title="ASTRA — Akreditasi &amp; IKU">ASTRA</a>
+          <a class="constellation-link is-active" href="https://danangarbian.github.io/astra-lyra/" aria-current="page" title="LYRA — Direktori Jurnal &amp; CFP">LYRA</a>
+          <a class="constellation-link" href="https://danangarbian.github.io/astra-vega/" target="_blank" rel="noopener noreferrer" title="VEGA — Profil Peneliti &amp; Publikasi">VEGA</a>
+          <a class="constellation-link" href="https://danangarbian.github.io/astra-mira/" target="_blank" rel="noopener noreferrer" title="MIRA — Hibah Riset &amp; PkM">MIRA</a>
         </div>
       </nav>
 
@@ -35,7 +35,10 @@
             <strong id="lecturerName"></strong>
             <span id="lecturerMeta"></span>
           </div>
-          <button type="button" id="openLoginBtn" class="btn btn-gold">🔐 Login Dosen (SSO ASTRA)</button>
+          <button type="button" id="openLoginBtn" class="btn btn-gold">
+            <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Login Dosen (SSO ASTRA)</span>
+          </button>
           <button type="button" id="logoutBtn" class="btn btn-outline-light" hidden>Keluar</button>
         </div>
       </div>
@@ -55,7 +58,8 @@
           aria-selected="true"
           aria-controls="journalsTabPanel"
         >
-          📚 Direktori Jurnal (<span id="tabJournalCount">77.838</span>)
+          <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Direktori Jurnal (<span id="tabJournalCount">77.838</span>)</span>
         </button>
         <button
           type="button"
@@ -65,7 +69,8 @@
           aria-selected="false"
           aria-controls="conferencesTabPanel"
         >
-          🎤 Konferensi / Call for Papers (<span id="tabConferenceCount">Aktif</span>)
+          <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Konferensi / Call for Papers (<span id="tabConferenceCount">Aktif</span>)</span>
         </button>
       </nav>
 
@@ -79,11 +84,13 @@
 
       <section class="filter-panel" aria-label="Pencarian dan Filter Jurnal">
         <div class="search-row">
+          <label for="searchInput" class="sr-only">Cari judul jurnal, ISSN, penerbit, afiliasi, atau bidang ilmu</label>
           <input
             type="search"
             id="searchInput"
             class="search-input"
             placeholder="Cari judul jurnal, ISSN / E-ISSN, penerbit, afiliasi, atau bidang ilmu..."
+            aria-label="Cari judul jurnal, ISSN, penerbit, afiliasi, atau bidang ilmu"
             autocomplete="off"
           />
           <button type="button" id="clearSearchBtn" class="btn btn-secondary">Bersihkan</button>
@@ -98,7 +105,8 @@
             aria-pressed="false"
             title="Filter jurnal berstatus Scopus Discontinued"
           >
-            <span>⚠️ Scopus Discontinued</span>
+            <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Scopus Discontinued</span>
             <span id="quickDiscontinuedCount" class="quick-chip-count">0</span>
           </button>
           <span id="quickDiscontinuedHint" class="quick-filter-hint"></span>
@@ -106,7 +114,7 @@
 
         <!-- Filter Mode Mahasiswa (Hanya SINTA 3 & 4) -->
         <div id="studentFilters" class="filter-grid">
-          <label class="filter-field">
+          <label class="filter-field" for="filterSintaTier">
             <span>Peringkat SINTA</span>
             <select id="filterSintaTier">
               <option value="all">Semua (SINTA 3 &amp; 4)</option>
@@ -114,15 +122,16 @@
               <option value="S4">SINTA 4 saja</option>
             </select>
           </label>
-          <label class="check-pill">
+          <label class="check-pill" for="filterDiamondOnly">
             <input type="checkbox" id="filterDiamondOnly" />
-            <span>💎 Diamond OA (Bebas APC)</span>
+            <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M2 9h20"/></svg>
+            <span>Diamond OA (Bebas APC)</span>
           </label>
-          <label class="check-pill">
+          <label class="check-pill" for="filterDoajOnly">
             <input type="checkbox" id="filterDoajOnly" />
             <span>Terindeks DOAJ</span>
           </label>
-          <label class="filter-field">
+          <label class="filter-field" for="sortStudent">
             <span>Urutkan</span>
             <select id="sortStudent">
               <option value="rank_title">SINTA 3 → 4 &amp; Diamond OA</option>
@@ -134,20 +143,20 @@
 
         <!-- Filter Mode Dosen Terverifikasi (Katalog Lengkap) -->
         <div id="lecturerFilters" class="filter-grid" hidden>
-          <label class="filter-field">
+          <label class="filter-field" for="filterIndexScope">
             <span>Cakupan Indeks</span>
             <select id="filterIndexScope">
               <option value="all">Semua Jurnal</option>
               <option value="scopus_active">Scopus Aktif</option>
               <option value="scopus_q1_q4">Scopus Q1–Q4</option>
-              <option value="scopus_discontinued">⚠️ Scopus Discontinued</option>
+              <option value="scopus_discontinued">Scopus Discontinued</option>
               <option value="sinta_1_6">SINTA 1–6</option>
               <option value="doaj">Terindeks DOAJ</option>
-              <option value="diamond_oa">💎 Diamond OA (Bebas APC)</option>
+              <option value="diamond_oa">Diamond OA (Bebas APC)</option>
               <option value="has_apc_review">Punya Info APC &amp; Estimasi Review</option>
             </select>
           </label>
-          <label class="filter-field">
+          <label class="filter-field" for="filterQuartile">
             <span>Quartile Scopus</span>
             <select id="filterQuartile">
               <option value="all">Semua Quartile</option>
@@ -157,7 +166,7 @@
               <option value="Q4">Q4</option>
             </select>
           </label>
-          <label class="filter-field">
+          <label class="filter-field" for="filterSintaRank">
             <span>Peringkat SINTA</span>
             <select id="filterSintaRank">
               <option value="all">Semua SINTA</option>
@@ -169,19 +178,19 @@
               <option value="S6">SINTA 6</option>
             </select>
           </label>
-          <label class="filter-field">
+          <label class="filter-field" for="filterSubject">
             <span>Bidang Ilmu</span>
             <select id="filterSubject">
               <option value="all">Semua Bidang Ilmu</option>
             </select>
           </label>
-          <label class="filter-field">
+          <label class="filter-field" for="filterCountry">
             <span>Negara Penerbit</span>
             <select id="filterCountry">
               <option value="all">Semua Negara</option>
             </select>
           </label>
-          <label class="filter-field">
+          <label class="filter-field" for="sortLecturer">
             <span>Urutkan</span>
             <select id="sortLecturer">
               <option value="enriched">Kualitas / Data Terlengkap</option>
@@ -196,7 +205,7 @@
         </div>
 
         <div class="filter-footer">
-          <p id="resultSummary" class="result-summary">Memuat katalog...</p>
+          <p id="resultSummary" class="result-summary" aria-live="polite">Memuat katalog...</p>
           <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Reset Filter</button>
         </div>
       </section>
@@ -214,12 +223,19 @@
       <span>LYRA Portal — LP2M Institut Teknologi dan Bisnis Asia Malang</span>
       <span class="footer-sep" aria-hidden="true">•</span>
       <span class="footer-links">
-        Bagian dari Ekosistem:
-        <a href="https://danangarbian.github.io/astra-lppm/" target="_blank" rel="noopener noreferrer">ASTRA Web</a>
+        Ekosistem ASTRA:
+        <a href="https://danangarbian.github.io/astra-lppm/" target="_blank" rel="noopener noreferrer">ASTRA</a>
         <span aria-hidden="true">·</span>
-        <a href="https://danangarbian.github.io/astra-vega/" target="_blank" rel="noopener noreferrer">VEGA Web</a>
+        <a href="https://danangarbian.github.io/astra-lyra/" aria-current="page">LYRA</a>
         <span aria-hidden="true">·</span>
-        <a href="https://danangarbian.github.io/astra-vega/downloads/VEGA_Extension_v3.0.0.zip" target="_blank" rel="noopener noreferrer">Unduh VEGA Ext v3.0.0</a>
+        <a href="https://danangarbian.github.io/astra-vega/" target="_blank" rel="noopener noreferrer">VEGA</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://danangarbian.github.io/astra-mira/" target="_blank" rel="noopener noreferrer">MIRA</a>
+        <span aria-hidden="true">·</span>
+        <a class="footer-download-link" href="https://danangarbian.github.io/astra-vega/downloads/VEGA_Extension_v3.0.0.zip" target="_blank" rel="noopener noreferrer">
+          <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>VEGA Ext v3.0.0</span>
+        </a>
       </span>
     </div>
   </footer>
@@ -227,7 +243,9 @@
   <!-- Modal Login Dosen (SSO ASTRA Ready) -->
   <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle" hidden>
     <div class="modal-card modal-sm">
-      <button type="button" id="closeLoginModalBtn" class="modal-close" aria-label="Tutup modal login">&times;</button>
+      <button type="button" id="closeLoginModalBtn" class="modal-close" aria-label="Tutup dialog login">
+        <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
       <div class="login-brand">
         <img src="assets/lyra-emblem.png" alt="Logo LYRA" class="login-emblem" width="76" height="76" />
       </div>
@@ -247,7 +265,7 @@
           </div>
         </div>
         <div id="loginErrorBox" class="login-error" role="alert" hidden></div>
-        <button type="submit" id="loginSubmitBtn" class="btn btn-gold" style="width: 100%;">Masuk ke Katalog Dosen</button>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-gold btn-block">Masuk ke Katalog Dosen</button>
       </form>
 
       <p class="sso-note">Penggantian kata sandi akun dosen dikelola terpusat melalui NOVA / SSO ASTRA.</p>
@@ -257,7 +275,9 @@
   <!-- Modal Detail Jurnal & Kalkulator Timeline -->
   <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" hidden>
     <div class="modal-card modal-lg">
-      <button type="button" id="closeDetailModalBtn" class="modal-close" aria-label="Tutup detail jurnal">&times;</button>
+      <button type="button" id="closeDetailModalBtn" class="modal-close" aria-label="Tutup dialog detail jurnal">
+        <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
       <div id="detailModalBody"></div>
     </div>
   </div>

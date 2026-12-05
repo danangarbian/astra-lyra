@@ -8,6 +8,15 @@ export const CONFERENCES_PAGE_SIZE = 24;
 
 const DAY_MS = 86_400_000;
 
+const ICON_MAP_PIN =
+  '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+const ICON_INFO =
+  '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+const ICON_INBOX =
+  '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>';
+const ICON_EXTERNAL =
+  '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+
 function escapeHtml(value) {
   if (value === null || value === undefined) return "";
   return String(value)
@@ -96,7 +105,7 @@ export function getDeadlineBadge(isoDate, nowDate = undefined) {
     return {
       days,
       level: "urgent",
-      text: `🔴 Sisa ${days} hari`,
+      text: `Sisa ${days} hari`,
       cssClass: "badge-cfp-urgent",
     };
   }
@@ -104,14 +113,14 @@ export function getDeadlineBadge(isoDate, nowDate = undefined) {
     return {
       days,
       level: "soon",
-      text: `🟡 Sisa ${days} hari`,
+      text: `Sisa ${days} hari`,
       cssClass: "badge-cfp-soon",
     };
   }
   return {
     days,
     level: "open",
-    text: `🟢 Sisa ${days} hari`,
+    text: `Sisa ${days} hari`,
     cssClass: "badge-cfp-open",
   };
 }
@@ -334,9 +343,12 @@ export function renderConferencesResultsHtml(state) {
   }
   if (state?.error) {
     return `
-      <div class="empty-state">
+      <div class="empty-state" role="alert">
         <p class="empty-title">Gagal memuat data konferensi</p>
         <p class="empty-desc">${escapeHtml(state.error)}</p>
+        <div class="empty-actions">
+          <button type="button" id="cfpRetryBtn" class="btn btn-secondary">Muat Ulang Data</button>
+        </div>
       </div>
     `;
   }
@@ -349,7 +361,7 @@ export function renderConferencesResultsHtml(state) {
 
   const summaryHtml = `
     <div class="cfp-summary-row">
-      <p class="result-summary">
+      <p class="result-summary" aria-live="polite">
         ${
           paged.total === 0
             ? "Tidak ada konferensi yang sesuai dengan filter."
@@ -369,7 +381,10 @@ export function renderConferencesResultsHtml(state) {
     cardsHtml = `
       <div class="empty-state">
         <p class="empty-title">Tidak ditemukan konferensi yang cocok</p>
-        <p class="empty-desc">Coba ubah kata kunci pencarian atau reset filter wilayah / bidang / deadline.</p>
+        <p class="empty-desc">Coba ubah kata kunci pencarian atau reset filter wilayah, bidang, dan batas submit.</p>
+        <div class="empty-actions">
+          <button type="button" class="btn btn-secondary" data-action="reset-cfp-filters">Reset Filter</button>
+        </div>
       </div>
     `;
   } else {
@@ -381,15 +396,15 @@ export function renderConferencesResultsHtml(state) {
         const sources = Array.isArray(item.sources) && item.sources.length > 0 ? item.sources : [item.source].filter(Boolean);
         const href = safeHref(item.cfp_url);
 
-        const pubBadgesHtml = pubTags
-          .map((tag) => `<span class="badge badge-cfp-pub">${escapeHtml(tag)}</span>`)
-          .join("");
-        const shownTopics = topics.slice(0, 4);
+        const shownTopics = topics.slice(0, 3);
         const extraTopics = Math.max(0, topics.length - shownTopics.length);
-        const topicsHtml = shownTopics.length
-          ? `<div class="cfp-topics">${shownTopics
-              .map((t) => `<span class="cfp-topic-chip">${escapeHtml(t)}</span>`)
-              .join("")}${extraTopics > 0 ? `<span class="cfp-topic-chip cfp-topic-more">+${extraTopics}</span>` : ""}</div>`
+        const topicsText = shownTopics.length
+          ? `<p class="cfp-topics-text" title="${escapeHtml(topics.join(", "))}"><strong>Topik:</strong> ${shownTopics
+              .map((t) => escapeHtml(t))
+              .join(", ")}${extraTopics > 0 ? ` (+${extraTopics} lainnya)` : ""}</p>`
+          : "";
+        const pubLineHtml = pubTags.length
+          ? `<p class="cfp-meta-line"><strong>Penerbit/Indeks:</strong> ${pubTags.map((t) => escapeHtml(t)).join(" • ")}</p>`
           : "";
 
         return `
@@ -398,24 +413,24 @@ export function renderConferencesResultsHtml(state) {
               <span class="badge ${escapeHtml(badge.cssClass)}">${escapeHtml(badge.text)}</span>
               <span class="badge ${facultyBadgeClass(item.faculty_fit)}">${escapeHtml(item.faculty_fit || "Multidisiplin")}</span>
               <span class="badge ${regionBadgeClass(item.region_group)}">${escapeHtml(item.region_group || "Internasional")}</span>
-              ${pubBadgesHtml}
             </div>
             <div class="cfp-acronym-row">
               <span class="cfp-acronym">${escapeHtml(item.acronym || "CFP")}</span>
               <span class="cfp-sources">${sources.map((s) => escapeHtml(sourceLabel(s))).join(" + ")}</span>
             </div>
             <h3 class="card-title">${escapeHtml(item.name || item.acronym)}</h3>
-            <p class="card-org">📍 ${escapeHtml(item.location || "TBA")}</p>
+            <p class="card-org">${ICON_MAP_PIN}<span>${escapeHtml(item.location || "TBA")}</span></p>
+            ${pubLineHtml}
             <div class="card-metrics cfp-dates-box">
               <span>Deadline: <strong>${escapeHtml(formatIsoDateId(item.submission_deadline))}</strong></span>
               <span>Pelaksanaan: <strong>${escapeHtml(item.start_date ? formatIsoDateId(item.start_date) : item.when || "TBA")}</strong></span>
             </div>
-            ${topicsHtml}
+            ${topicsText}
             <div class="card-footer">
               <span class="card-apc">${escapeHtml(item.when && item.start_date ? item.when : "")}</span>
               ${
                 href
-                  ? `<a class="cfp-ext-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Lihat CFP Resmi ↗</a>`
+                  ? `<a class="cfp-ext-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"><span>Lihat CFP Resmi</span>${ICON_EXTERNAL}</a>`
                   : `<span class="muted-note">Tautan tidak tersedia</span>`
               }
             </div>
@@ -432,11 +447,11 @@ export function renderConferencesResultsHtml(state) {
   const footerNotesHtml = `
     <aside class="cfp-notes-wrap" aria-label="Catatan dan Disclaimer Konferensi">
       <div class="cfp-disclaimer-box">
-        <strong>ℹ️ Verifikasi Indeksasi Resmi:</strong>
+        <strong>${ICON_INFO}<span>Verifikasi Indeksasi Resmi:</span></strong>
         Daftar Call for Papers dihimpun otomatis dari EasyChair Smart CFP &amp; WikiCFP sebagai referensi awal (terbuka bagi Mahasiswa &amp; Dosen). Sebelum melakukan submit atau pembayaran biaya registrasi, pastikan untuk memverifikasi status indeksasi resmi (Scopus/IEEE/Springer/SINTA) dan kredibilitas penyelenggara pada situs resmi konferensi terkait.
       </div>
       <div class="cfp-edas-note">
-        <strong>📥 Impor EDAS Lokal (${edasCount.toLocaleString("id-ID")} entri aktif):</strong>
+        <strong>${ICON_INBOX}<span>Impor EDAS Lokal (${edasCount.toLocaleString("id-ID")} entri aktif):</span></strong>
         ${escapeHtml(edasNote)}
       </div>
     </aside>
@@ -467,19 +482,21 @@ export function renderConferencesSection(state) {
 
     <section class="filter-panel" aria-label="Pencarian dan Filter Call for Papers">
       <div class="search-row">
+        <label for="cfpSearchInput" class="sr-only">Cari konferensi berdasarkan akronim, nama, lokasi, topik, atau penerbit</label>
         <input
           type="search"
           id="cfpSearchInput"
           class="search-input"
           value="${escapeHtml(qVal)}"
           placeholder="Cari akronim, nama konferensi, kota/negara, topik (AI, IoT, Fintech, Manajemen), atau penerbit..."
+          aria-label="Cari konferensi berdasarkan akronim, nama, lokasi, topik, atau penerbit"
           autocomplete="off"
         />
         <button type="button" id="cfpClearSearchBtn" class="btn btn-secondary">Bersihkan</button>
       </div>
 
       <div class="filter-grid">
-        <label class="filter-field">
+        <label class="filter-field" for="cfpFilterFaculty">
           <span>Bidang ITB Asia</span>
           <select id="cfpFilterFaculty">
             ${opt("all", "Semua Bidang", facultyVal)}
@@ -489,7 +506,7 @@ export function renderConferencesSection(state) {
           </select>
         </label>
 
-        <label class="filter-field">
+        <label class="filter-field" for="cfpFilterRegion">
           <span>Wilayah</span>
           <select id="cfpFilterRegion">
             ${opt("all", "Semua Wilayah", regionVal)}
@@ -500,17 +517,17 @@ export function renderConferencesSection(state) {
           </select>
         </label>
 
-        <label class="filter-field">
+        <label class="filter-field" for="cfpFilterDeadline">
           <span>Batas Submit</span>
           <select id="cfpFilterDeadline">
             ${opt("all", "Semua Deadline Aktif", deadlineVal)}
-            ${opt("14d", "🔴 Urgent (≤ 14 Hari)", deadlineVal)}
-            ${opt("30d", "🟡 Segera (≤ 30 Hari)", deadlineVal)}
-            ${opt("gt30d", "🟢 > 30 Hari", deadlineVal)}
+            ${opt("14d", "Urgent (≤ 14 Hari)", deadlineVal)}
+            ${opt("30d", "Segera (≤ 30 Hari)", deadlineVal)}
+            ${opt("gt30d", "> 30 Hari", deadlineVal)}
           </select>
         </label>
 
-        <label class="filter-field">
+        <label class="filter-field" for="cfpFilterSourcePub">
           <span>Sumber / Penerbit</span>
           <select id="cfpFilterSourcePub">
             ${opt("all", "Semua Sumber & Penerbit", srcPubVal)}
@@ -527,7 +544,7 @@ export function renderConferencesSection(state) {
           </select>
         </label>
 
-        <label class="filter-field">
+        <label class="filter-field" for="cfpSortBy">
           <span>Urutkan</span>
           <select id="cfpSortBy">
             ${opt("deadline_asc", "Deadline Terdekat", sortVal)}
