@@ -15,6 +15,7 @@ import {
   sortJournals,
 } from "./catalog.js";
 import { calculateTimeline, resolveJournalTimings, todayIsoDate } from "./timeline.js";
+import { lookupJournalSchedule } from "./schedule-lookup.js";
 import {
   CONFERENCES_PAGE_SIZE,
   filterConferences,
@@ -31,6 +32,8 @@ const ICON_INFO =
   '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
 const ICON_GEM =
   '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M2 9h20"/></svg>';
+const ICON_CALENDAR =
+  '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
 const ICON_EXTERNAL =
   '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
 
@@ -68,11 +71,26 @@ function fmtNum(val, decimals = null) {
   return Number.isInteger(num) ? num.toLocaleString("id-ID") : num.toLocaleString("id-ID", { maximumFractionDigits: 3 });
 }
 
-function fmtApc(journal) {
-  if (journal.diamond_oa) return "Bebas APC (Diamond OA)";
+export function fmtApc(journal) {
+  if (!journal) return "Belum terdata";
+  const hasConflictOrOther = Boolean(journal.apc_conflict) || journal.has_other_fees === "Yes";
+  if (hasConflictOrOther) {
+    return journal.apc_info || "Periksa biaya resmi (Konflik DOAJ)";
+  }
+  if (journal.diamond_oa) {
+    return journal.doaj_review_year
+      ? `Klaim Tanpa APC (DOAJ ${journal.doaj_review_year})`
+      : "Klaim Tanpa APC (DOAJ)";
+  }
   if (journal.apc_info) return journal.apc_info;
   if (journal.apc_idr != null) {
-    return journal.apc_idr === 0 ? "Rp0" : `Rp${Number(journal.apc_idr).toLocaleString("id-ID")}`;
+    const val = Number(journal.apc_idr);
+    if (val === 0) {
+      return String(journal.open_access || "").toLowerCase() === "no"
+        ? "Subscription / Non-OA"
+        : "Belum terdata";
+    }
+    return `Rp ${val.toLocaleString("id-ID")}`;
   }
   return "Belum terdata";
 }
@@ -90,8 +108,10 @@ function buildBadgesHtml(j, { maxBadges = 3 } = {}) {
   if (j.sinta_rank && /^S[1-6]$/.test(j.sinta_rank)) {
     badges.push(`<span class="badge badge-${escapeHtml(j.sinta_rank.toLowerCase())}">SINTA ${escapeHtml(j.sinta_rank.slice(1))}</span>`);
   }
-  if (j.diamond_oa) {
-    badges.push(`<span class="badge badge-diamond">${ICON_GEM}<span>Diamond OA</span></span>`);
+  if (j.apc_conflict || j.has_other_fees === "Yes") {
+    badges.push(`<span class="badge badge-conflict">${ICON_ALERT}<span>Cek Biaya</span></span>`);
+  } else if (j.diamond_oa) {
+    badges.push(`<span class="badge badge-diamond">${ICON_GEM}<span>Tanpa APC (DOAJ)</span></span>`);
   } else if (j.doaj) {
     badges.push(`<span class="badge badge-doaj">DOAJ</span>`);
   }
@@ -111,6 +131,7 @@ const state = {
   page: 1,
   searchTimer: null,
   loadAbort: null,
+  scheduleAbort: null,
   meta: null,
   activeJournal: null,
   lastFocusedElement: null,
@@ -284,7 +305,7 @@ function renderHeroStats() {
       <div class="stat-chip"><span class="stat-val">${total.toLocaleString("id-ID")}</span><span class="stat-lbl">Jurnal SINTA 3 & 4</span></div>
       <div class="stat-chip"><span class="stat-val">${s3.toLocaleString("id-ID")}</span><span class="stat-lbl">SINTA 3</span></div>
       <div class="stat-chip"><span class="stat-val">${s4.toLocaleString("id-ID")}</span><span class="stat-lbl">SINTA 4</span></div>
-      <div class="stat-chip"><span class="stat-val">${diamond.toLocaleString("id-ID")}</span><span class="stat-lbl">Diamond OA</span></div>
+      <div class="stat-chip"><span class="stat-val">${diamond.toLocaleString("id-ID")}</span><span class="stat-lbl">Tanpa APC (DOAJ)</span></div>
     `;
     syncDiscontinuedChipUi();
     return;
@@ -302,7 +323,7 @@ function renderHeroStats() {
     <div class="stat-chip"><span class="stat-val">${Number(scopus).toLocaleString("id-ID")}</span><span class="stat-lbl">Scopus</span></div>
     <div class="stat-chip stat-chip-danger"><span class="stat-val">${Number(disc).toLocaleString("id-ID")}</span><span class="stat-lbl">Discontinued</span></div>
     <div class="stat-chip"><span class="stat-val">${Number(sinta).toLocaleString("id-ID")}</span><span class="stat-lbl">SINTA 1–6</span></div>
-    <div class="stat-chip"><span class="stat-val">${Number(diamond).toLocaleString("id-ID")}</span><span class="stat-lbl">Diamond OA</span></div>
+    <div class="stat-chip"><span class="stat-val">${Number(diamond).toLocaleString("id-ID")}</span><span class="stat-lbl">Tanpa APC (DOAJ)</span></div>
   `;
   syncDiscontinuedChipUi();
 }
@@ -462,9 +483,117 @@ function trapModalFocus(modalEl, e) {
   }
 }
 
+const MONTHS_PILL_ID = [
+  "",
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
+];
+
+function renderScheduleCardHtml(journal, res, { loading = false } = {}) {
+  const catalogFreqHtml = journal.frequency
+    ? `<p class="schedule-catalog-ref">Referensi katalog: <strong>${escapeHtml(journal.frequency)}</strong></p>`
+    : "";
+
+  if (loading) {
+    return `
+      <div class="schedule-head">
+        <h3>${ICON_CALENDAR}<span>Jadwal &amp; Frekuensi Terbit</span></h3>
+        <span class="schedule-source-tag">Memuat live...</span>
+      </div>
+      ${catalogFreqHtml}
+      <p class="schedule-loading">Memeriksa arsip terbitan 2–3 tahun terakhir dari OpenAlex / Crossref...</p>
+    `;
+  }
+
+  const fallbackUrl = safeHref(journal.journal_url || journal.sinta_url || journal.doaj_url);
+  const archiveLinkHtml = fallbackUrl
+    ? `<a class="schedule-archive-link" href="${escapeHtml(fallbackUrl)}" target="_blank" rel="noopener noreferrer"><span>Buka Situs / Arsip Jurnal</span>${ICON_EXTERNAL}</a>`
+    : "";
+
+  if (!res || res.status !== "ok") {
+    const emptyMsg =
+      res?.status === "no_issn"
+        ? "Jurnal belum memiliki ISSN/E-ISSN untuk pencarian arsip otomatis."
+        : res?.status === "error"
+          ? "Gagal menjangkau API OpenAlex/Crossref saat ini. Silakan cek langsung di situs jurnal."
+          : "Jadwal terbit belum terdeteksi di arsip OpenAlex/Crossref.";
+    return `
+      <div class="schedule-head">
+        <h3>${ICON_CALENDAR}<span>Jadwal &amp; Frekuensi Terbit</span></h3>
+        <span class="schedule-source-tag">${escapeHtml(res?.source || "Arsip DOI")}</span>
+      </div>
+      ${catalogFreqHtml}
+      <div class="schedule-empty">
+        <p>${escapeHtml(emptyMsg)}</p>
+        ${archiveLinkHtml}
+      </div>
+    `;
+  }
+
+  const yearsText =
+    res.sampleYears && res.sampleYears.length > 0
+      ? res.sampleYears.length > 1
+        ? `${res.sampleYears[0]}–${res.sampleYears[res.sampleYears.length - 1]}`
+        : String(res.sampleYears[0])
+      : "";
+  const sourceBadge = [res.source, yearsText].filter(Boolean).join(" • ") + (res.fromCache ? " (cache)" : "");
+
+  let monthsHtml = "";
+  if (res.scheduleType === "continuous") {
+    monthsHtml = `<span class="month-chip month-chip-continuous">Sepanjang tahun (Jan–Des)</span>`;
+  } else if (res.yearOnlyDates) {
+    monthsHtml = `<span class="month-chip month-chip-muted">Bulan terbit tidak tercatat di DOI (hanya tahun)</span>`;
+  } else if (res.months && res.months.length > 0) {
+    monthsHtml = res.months
+      .map((m) => `<span class="month-chip">${escapeHtml(MONTHS_PILL_ID[m] || String(m))}</span>`)
+      .join("");
+  } else {
+    monthsHtml = `<span class="month-chip month-chip-muted">Pola bulan belum cukup konsisten</span>`;
+  }
+
+  const warnings = [];
+  if (res.staleWarning) warnings.push(res.staleWarning);
+  if (res.hasMonthDrift) warnings.push("Bulan terbit cenderung bergeser antar-volume");
+  const warningHtml = warnings.length
+    ? `<div class="schedule-warn">${ICON_INFO}<span>${escapeHtml(warnings.join(" • "))}</span></div>`
+    : "";
+
+  const monthsSummary = res.monthsLabel ? ` (${res.monthsLabel})` : "";
+
+  return `
+    <div class="schedule-head">
+      <h3>${ICON_CALENDAR}<span>Jadwal &amp; Frekuensi Terbit</span></h3>
+      <span class="schedule-source-tag">${escapeHtml(sourceBadge)}</span>
+    </div>
+    ${catalogFreqHtml}
+    <div class="schedule-main-row">
+      <div class="schedule-freq-pill">${escapeHtml(res.frequencyLabel || "—")}${escapeHtml(monthsSummary)}</div>
+      <span class="schedule-sample-count">${escapeHtml(String(res.worksCount || 0))} artikel sampel</span>
+    </div>
+    <div class="schedule-chips" aria-label="Perkiraan bulan terbit">${monthsHtml}</div>
+    ${warningHtml}
+    <div class="schedule-foot">
+      <p class="schedule-note">Estimasi otomatis dari pola volume/issue &amp; tanggal terbit arsip DOI 2–3 tahun terakhir. Konfirmasikan jadwal terbaru di situs jurnal.</p>
+      ${archiveLinkHtml}
+    </div>
+  `;
+}
+
 function openDetailModal(journalId) {
   const j = state.allItems.find((item) => String(item.id) === String(journalId));
   if (!j) return;
+  state.scheduleAbort?.abort();
+  state.scheduleAbort = new AbortController();
   state.lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   state.activeJournal = j;
 
@@ -480,11 +609,30 @@ function openDetailModal(journalId) {
          </div>`
       : "";
 
+  const safeApcUrl = safeHref(j.apc_url);
+  const apcLinkHtml = safeApcUrl
+    ? ` <a class="inline-ext-link" href="${escapeHtml(safeApcUrl)}" target="_blank" rel="noopener noreferrer">Cek Halaman Author Fees ${ICON_EXTERNAL}</a>`
+    : "";
+
+  const apcVerifyBox =
+    j.apc_conflict || j.has_other_fees === "Yes"
+      ? `<div class="alert-apc-conflict" role="status">
+           <strong>${ICON_ALERT}<span>Catatan Verifikasi Biaya Publikasi</span></strong>
+           <p>Terdapat perbedaan klaim DOAJ dengan data biaya / biaya tambahan lain (<code>${escapeHtml(fmtApc(j))}</code>). Pastikan memeriksa tarif resmi terbaru di situs jurnal.${apcLinkHtml}</p>
+         </div>`
+      : j.diamond_oa
+        ? `<div class="apc-verify-note">
+             <strong>${ICON_INFO}<span>Catatan Klaim Tanpa APC (DOAJ${j.doaj_review_year ? ` ${escapeHtml(String(j.doaj_review_year))}` : ""})</span></strong>
+             <p>Data dari DOAJ — verifikasi ulang di halaman Author Fees resmi jurnal sebelum submit.${apcLinkHtml}</p>
+           </div>`
+        : "";
+
   const linksList = [
     { label: "Scopus", url: safeHref(j.scopus_url), cls: "link-scopus" },
     { label: "ScimagoJR", url: safeHref(j.scimago_url), cls: "link-scimago" },
     { label: "SINTA", url: safeHref(j.sinta_url), cls: "link-sinta" },
     { label: "DOAJ", url: safeHref(j.doaj_url), cls: "link-doaj" },
+    { label: "Author Fees", url: safeApcUrl, cls: "link-apc" },
     { label: "Website Jurnal", url: safeHref(j.journal_url), cls: "link-web" },
   ].filter((l) => l.url !== null);
 
@@ -507,6 +655,8 @@ function openDetailModal(journalId) {
       <h2 id="detailModalTitle" class="detail-title">${escapeHtml(j.title)}</h2>
       <p class="detail-subtitle">${escapeHtml(j.institution || j.publisher || "Penerbit belum terdata")}${j.country ? ` • ${escapeHtml(j.country)}` : ""}</p>
     </div>
+
+    ${apcVerifyBox}
 
     <div class="detail-grid">
       <div class="detail-kv"><span>P-ISSN</span><strong>${escapeHtml(j.issn || "—")}</strong></div>
@@ -531,6 +681,10 @@ function openDetailModal(journalId) {
     <div class="detail-section">
       <h3>Tautan Resmi Terverifikasi</h3>
       ${linksHtml}
+    </div>
+
+    <div id="scheduleLookupCard" class="schedule-box" aria-live="polite">
+      ${renderScheduleCardHtml(j, null, { loading: true })}
     </div>
 
     <div class="timeline-box">
@@ -578,12 +732,35 @@ function openDetailModal(journalId) {
   document.getElementById("calcReviewWeeks").addEventListener("input", updateTimelinePreview);
   document.getElementById("calcProdWeeks").addEventListener("input", updateTimelinePreview);
 
+  const scheduleController = state.scheduleAbort;
+  lookupJournalSchedule(j, { signal: scheduleController.signal })
+    .then((res) => {
+      if (scheduleController.signal.aborted || state.activeJournal?.id !== j.id) return;
+      const cardEl = document.getElementById("scheduleLookupCard");
+      if (cardEl) {
+        cardEl.innerHTML = renderScheduleCardHtml(j, res, { loading: false });
+      }
+    })
+    .catch((err) => {
+      if (err?.name === "AbortError" || scheduleController.signal.aborted) return;
+      const cardEl = document.getElementById("scheduleLookupCard");
+      if (cardEl) {
+        cardEl.innerHTML = renderScheduleCardHtml(
+          j,
+          { status: "error", source: "OpenAlex / Crossref" },
+          { loading: false }
+        );
+      }
+    });
+
   els.detailModal.hidden = false;
   document.body.classList.add("modal-open");
   els.closeDetailModalBtn?.focus();
 }
 
 function closeDetailModal() {
+  state.scheduleAbort?.abort();
+  state.scheduleAbort = null;
   els.detailModal.hidden = true;
   document.body.classList.remove("modal-open");
   const target = state.lastFocusedElement;
@@ -651,7 +828,7 @@ async function enterLecturerMode() {
   state.filteredItems = [];
   els.shardProgressWrap.hidden = false;
   els.shardProgressBar.style.width = "4%";
-  els.shardProgressText.textContent = "Menyiapkan katalog lengkap dosen (65.115 jurnal)...";
+  els.shardProgressText.textContent = "Menyiapkan katalog lengkap dosen (78.137 jurnal)...";
 
   let firstBatchRendered = false;
   try {

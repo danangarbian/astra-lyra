@@ -56,13 +56,14 @@ export function enrichRecord(raw) {
   if (raw.sjr != null) _enrichScore += Math.min(20, Number(raw.sjr) * 2);
   if (_isDisc) _enrichScore -= 35;
 
-  // Normalized numeric APC proxy for sorting (0 for Diamond OA / 0 IDR)
+  // Normalized numeric APC proxy for sorting (0 only for verified non-conflicting DOAJ no-APC; Subscription Non-OA excluded from cheapest)
   let _apcSortVal = Number.POSITIVE_INFINITY;
-  if (raw.diamond_oa) {
+  const hasConflictOrOther = Boolean(raw.apc_conflict) || raw.has_other_fees === "Yes";
+  if (raw.diamond_oa && !hasConflictOrOther) {
     _apcSortVal = 0;
-  } else if (raw.apc_idr != null && Number.isFinite(Number(raw.apc_idr))) {
+  } else if (raw.apc_idr != null && Number.isFinite(Number(raw.apc_idr)) && Number(raw.apc_idr) > 0) {
     _apcSortVal = Number(raw.apc_idr);
-  } else if (raw.apc_amount != null && Number.isFinite(Number(raw.apc_amount))) {
+  } else if (raw.apc_amount != null && Number.isFinite(Number(raw.apc_amount)) && Number(raw.apc_amount) > 0) {
     const cur = String(raw.apc_currency || "").toUpperCase();
     const mult = cur === "USD" || cur === "EUR" || cur === "GBP" ? 16000 : 1;
     _apcSortVal = Number(raw.apc_amount) * mult;

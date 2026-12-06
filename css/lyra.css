@@ -681,6 +681,7 @@ summary:focus-visible,
 
 .badge-discontinued { background: var(--danger); color: #ffffff; }
 .badge-inactive { background: var(--astra-warn-bg); color: var(--astra-warn-text); border: 1px solid #fcd34d; }
+.badge-conflict { background: var(--astra-warn-bg); color: var(--astra-warn-text); border: 1px solid #d97706; }
 .badge-diamond { background: var(--astra-success-bg); color: var(--astra-success-text); border: 1px solid #86efac; }
 .badge-doaj { background: #ccfbf1; color: #115e59; border: 1px solid #5eead4; }
 
@@ -1058,7 +1059,224 @@ summary:focus-visible,
 .link-scimago { background: #1e293b; }
 .link-sinta { background: #0369a1; }
 .link-doaj { background: #047857; }
+.link-apc { background: #6d28d9; }
 .link-web { background: #334155; }
+
+/* APC Verification Note & Conflict Alert */
+.apc-verify-note {
+  background: var(--astra-info-bg);
+  border: 1px solid #93c5fd;
+  border-left: 4px solid var(--astra-primary);
+  color: var(--astra-info-text);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 0.85rem;
+}
+
+.apc-verify-note strong,
+.alert-apc-conflict strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.apc-verify-note p,
+.alert-apc-conflict p {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+}
+
+.alert-apc-conflict {
+  background: var(--astra-warn-bg);
+  border: 1px solid #fcd34d;
+  border-left: 4px solid #b45309;
+  color: var(--astra-warn-text);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 0.85rem;
+}
+
+.inline-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: #1e40af;
+  text-decoration: underline;
+}
+
+.inline-ext-link:hover {
+  color: var(--navy-deep);
+}
+
+/* Live Schedule & Issue Frequency Box */
+.schedule-box {
+  background: #f8fafc;
+  border: 1px solid var(--astra-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.schedule-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.schedule-head h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.schedule-source-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--astra-info-bg);
+  color: var(--astra-info-text);
+}
+
+.schedule-catalog-ref {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.schedule-loading {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.schedule-main-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.schedule-freq-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  border: 1px solid var(--astra-border);
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.schedule-sample-count {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.schedule-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.month-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--astra-success-bg);
+  color: var(--astra-success-text);
+  border: 1px solid #86efac;
+}
+
+.month-chip-continuous {
+  background: var(--astra-info-bg);
+  color: var(--astra-info-text);
+  border-color: #93c5fd;
+}
+
+.month-chip-muted {
+  background: #e2e8f0;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.schedule-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--astra-warn-bg);
+  color: var(--astra-warn-text);
+  border: 1px solid #fcd34d;
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.schedule-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.schedule-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  flex: 1 1 260px;
+}
+
+.schedule-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.schedule-empty p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.schedule-archive-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--astra-primary);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.schedule-archive-link:hover {
+  background: var(--astra-primary-hover);
+}
 
 .timeline-box {
   background: #f8fafc;

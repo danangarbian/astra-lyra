@@ -1,119 +1,124 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-01T14:18:34Z",
+  "generated_at": "2026-12-06T11:35:41Z",
   "sharded": true,
-  "total": 77838,
-  "shard_count": 22,
+  "total": 78137,
+  "shard_count": 23,
   "shards": [
     {
       "file": "lecturer_catalog_part_01.json",
-      "count": 3560,
-      "bytes": 3499334
+      "count": 3364,
+      "bytes": 3499462
     },
     {
       "file": "lecturer_catalog_part_02.json",
-      "count": 3694,
-      "bytes": 3499732
+      "count": 3566,
+      "bytes": 3499075
     },
     {
       "file": "lecturer_catalog_part_03.json",
-      "count": 3798,
-      "bytes": 3499280
+      "count": 3731,
+      "bytes": 3499408
     },
     {
       "file": "lecturer_catalog_part_04.json",
-      "count": 3837,
-      "bytes": 3499502
+      "count": 3815,
+      "bytes": 3499845
     },
     {
       "file": "lecturer_catalog_part_05.json",
-      "count": 3769,
-      "bytes": 3499055
+      "count": 3781,
+      "bytes": 3499722
     },
     {
       "file": "lecturer_catalog_part_06.json",
-      "count": 3402,
-      "bytes": 3499443
+      "count": 3068,
+      "bytes": 3499346
     },
     {
       "file": "lecturer_catalog_part_07.json",
-      "count": 3398,
-      "bytes": 3499681
+      "count": 3071,
+      "bytes": 3499395
     },
     {
       "file": "lecturer_catalog_part_08.json",
-      "count": 3372,
-      "bytes": 3499530
+      "count": 3028,
+      "bytes": 3499964
     },
     {
       "file": "lecturer_catalog_part_09.json",
-      "count": 3379,
-      "bytes": 3499609
+      "count": 3041,
+      "bytes": 3499824
     },
     {
       "file": "lecturer_catalog_part_10.json",
-      "count": 3348,
-      "bytes": 3499124
+      "count": 2989,
+      "bytes": 3499755
     },
     {
       "file": "lecturer_catalog_part_11.json",
-      "count": 3411,
-      "bytes": 3499458
+      "count": 3019,
+      "bytes": 3499422
     },
     {
       "file": "lecturer_catalog_part_12.json",
-      "count": 3618,
-      "bytes": 3499557
+      "count": 3228,
+      "bytes": 3499113
     },
     {
       "file": "lecturer_catalog_part_13.json",
-      "count": 3607,
-      "bytes": 3499969
+      "count": 3620,
+      "bytes": 3499547
     },
     {
       "file": "lecturer_catalog_part_14.json",
-      "count": 3605,
-      "bytes": 3499850
+      "count": 3601,
+      "bytes": 3499032
     },
     {
       "file": "lecturer_catalog_part_15.json",
-      "count": 3588,
-      "bytes": 3499366
+      "count": 3604,
+      "bytes": 3499066
     },
     {
       "file": "lecturer_catalog_part_16.json",
-      "count": 3600,
-      "bytes": 3499900
+      "count": 3586,
+      "bytes": 3499309
     },
     {
       "file": "lecturer_catalog_part_17.json",
-      "count": 3643,
-      "bytes": 3499772
+      "count": 3605,
+      "bytes": 3499016
     },
     {
       "file": "lecturer_catalog_part_18.json",
-      "count": 4054,
-      "bytes": 3499165
+      "count": 3699,
+      "bytes": 3499803
     },
     {
       "file": "lecturer_catalog_part_19.json",
-      "count": 4084,
-      "bytes": 3499396
+      "count": 4073,
+      "bytes": 3499593
     },
     {
       "file": "lecturer_catalog_part_20.json",
-      "count": 4066,
-      "bytes": 3499994
+      "count": 4071,
+      "bytes": 3499919
     },
     {
       "file": "lecturer_catalog_part_21.json",
-      "count": 4062,
-      "bytes": 3499921
+      "count": 4070,
+      "bytes": 3499193
     },
     {
       "file": "lecturer_catalog_part_22.json",
-      "count": 943,
-      "bytes": 812557
+      "count": 4059,
+      "bytes": 3499460
+    },
+    {
+      "file": "lecturer_catalog_part_23.json",
+      "count": 448,
+      "bytes": 388327
     }
   ]
 }
