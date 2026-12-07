@@ -23,6 +23,17 @@ import {
   renderConferencesResultsHtml,
   renderConferencesSection,
 } from "./conferences.js";
+import {
+  JOURNAL_FINDER_DEMOS,
+  JOURNAL_FINDER_PAGE_SIZE,
+  countWords,
+  createDefaultFinderState,
+  executeJournalFinderSearch,
+  filterAndSortFinderResults,
+  renderFinderAuthGateHtml,
+  renderFinderResultsColumnHtml,
+  renderJournalFinderWorkspaceHtml,
+} from "./journal-finder.js";
 
 const PAGE_SIZE = 24;
 
@@ -132,6 +143,7 @@ const state = {
   searchTimer: null,
   loadAbort: null,
   scheduleAbort: null,
+  finderAbort: null,
   meta: null,
   activeJournal: null,
   lastFocusedElement: null,
@@ -170,6 +182,8 @@ const state = {
       sortBy: "deadline_asc",
     },
   },
+  finder: createDefaultFinderState(),
+  finderFilterTimer: null,
 };
 
 const els = {};
@@ -178,10 +192,12 @@ function cacheDom() {
   const ids = [
     "tabJournalsBtn",
     "tabConferencesBtn",
+    "tabFinderBtn",
     "tabJournalCount",
     "tabConferenceCount",
     "journalsTabPanel",
     "conferencesTabPanel",
+    "finderTabPanel",
     "modeBadge",
     "authControls",
     "openLoginBtn",
@@ -795,8 +811,14 @@ function closeLoginModal() {
 async function enterPublicStudentMode() {
   state.loadAbort?.abort();
   state.loadAbort = null;
+  state.finderAbort?.abort();
+  state.finderAbort = null;
+  state.finder = createDefaultFinderState();
   els.shardProgressWrap.hidden = true;
   updateHeaderUi();
+  if (state.activeTab === "finder") {
+    renderFinderPanelFull();
+  }
   els.resultSummary.textContent = "Memuat katalog terbuka SINTA 3 & SINTA 4...";
 
   try {
@@ -824,6 +846,9 @@ async function enterLecturerMode() {
   state.loadAbort = controller;
 
   updateHeaderUi();
+  if (state.activeTab === "finder") {
+    renderFinderPanelFull();
+  }
   state.allItems = [];
   state.filteredItems = [];
   els.shardProgressWrap.hidden = false;
@@ -838,6 +863,7 @@ async function enterLecturerMode() {
         const pct = totalShards > 0 ? Math.round((loadedShards / totalShards) * 100) : 100;
         els.shardProgressBar.style.width = `${pct}%`;
         els.shardProgressText.textContent = `Memuat katalog dosen: ${loadedCount.toLocaleString("id-ID")} / ${totalCount.toLocaleString("id-ID")} jurnal (${loadedShards}/${totalShards} shard)`;
+        syncFinderCatalogStatusBadge(loadedCount, totalCount);
       },
       onBatch: (batch) => {
         state.allItems.push(...batch);
@@ -859,6 +885,7 @@ async function enterLecturerMode() {
     renderHeroStats();
     populateDynamicFacets();
     applyFiltersAndRender({ resetPage: false });
+    syncFinderCatalogStatusBadge(state.allItems.length, state.meta?.stats?.total_journals || state.allItems.length);
     els.shardProgressText.textContent = `Katalog lengkap siap: ${state.allItems.length.toLocaleString("id-ID")} jurnal termuat.`;
     setTimeout(() => {
       if (state.isLecturerMode) els.shardProgressWrap.hidden = true;
@@ -1047,9 +1074,105 @@ function bindEvents() {
     }
   });
 
-  // Main tab switcher (Journals vs Conferences / CFP)
+  // Main tab switcher (Journals vs Conferences / CFP vs Smart Journal Finder)
   els.tabJournalsBtn?.addEventListener("click", () => switchMainTab("journals"));
   els.tabConferencesBtn?.addEventListener("click", () => switchMainTab("conferences"));
+  els.tabFinderBtn?.addEventListener("click", () => switchMainTab("finder"));
+
+  // Delegated listeners for Smart Journal Finder tab
+  els.finderTabPanel?.addEventListener("submit", (e) => {
+    if (e.target.id === "jfSearchForm") {
+      e.preventDefault();
+      syncFinderInputsFromDom();
+      runFinderSearch();
+    }
+  });
+
+  els.finderTabPanel?.addEventListener("input", (e) => {
+    const id = e.target.id;
+    if (id === "jfTitleInput") {
+      state.finder.input.title = e.target.value;
+    } else if (id === "jfAbstractInput") {
+      state.finder.input.abstract = e.target.value;
+      const wcEl = document.getElementById("jfWordCount");
+      if (wcEl) {
+        const w = countWords(e.target.value);
+        wcEl.textContent = `${w.toLocaleString("id-ID")} kata • Mendukung Bahasa Indonesia & Inggris`;
+      }
+    } else if (id === "jfKeywordsInput") {
+      state.finder.input.keywords = e.target.value;
+    } else if (id === "jfPublisherInput") {
+      clearTimeout(state.finderFilterTimer);
+      const val = e.target.value;
+      state.finderFilterTimer = setTimeout(() => {
+        state.finder.filters.publisherQuery = val;
+        applyFinderFiltersAndSort({ resetVisible: true });
+      }, 120);
+    }
+  });
+
+  els.finderTabPanel?.addEventListener("change", (e) => {
+    const target = e.target;
+    const id = target.id;
+    if (id === "jfFieldSelect") {
+      state.finder.input.field = target.value;
+      return;
+    }
+    if (id === "jfFilterDiamond") state.finder.filters.accessDiamond = target.checked;
+    else if (id === "jfFilterPaidOa") state.finder.filters.accessPaidOa = target.checked;
+    else if (id === "jfFilterSubscription") state.finder.filters.accessSubscription = target.checked;
+    else if (id === "jfFilterHideDisc") state.finder.filters.hideDiscontinued = target.checked;
+    else if (target.dataset?.jfTier) {
+      const tier = target.dataset.jfTier;
+      const next = new Set(state.finder.filters.tiers);
+      if (target.checked) next.add(tier);
+      else next.delete(tier);
+      state.finder.filters.tiers = Array.from(next);
+    } else if (id === "jfMaxApcSelect") state.finder.filters.maxApcIdr = target.value;
+    else if (id === "jfMaxReviewSelect") state.finder.filters.maxReviewWeeks = target.value;
+    else if (id === "jfLanguageSelect") state.finder.filters.language = target.value;
+    else if (id === "jfSortSelect") state.finder.sortBy = target.value;
+    else return;
+
+    applyFinderFiltersAndSort({ resetVisible: true });
+  });
+
+  els.finderTabPanel?.addEventListener("click", (e) => {
+    if (e.target.closest("#finderGateLoginBtn")) {
+      openLoginModal();
+      return;
+    }
+    if (e.target.closest("#jfDemoFebBtn")) {
+      loadFinderDemo("feb");
+      return;
+    }
+    if (e.target.closest("#jfDemoFtdBtn")) {
+      loadFinderDemo("ftd");
+      return;
+    }
+    if (e.target.closest("#jfResetFormBtn")) {
+      resetFinderFormAndResults();
+      return;
+    }
+    if (
+      e.target.closest("#jfResetSidebarBtn") ||
+      e.target.closest("#jfResetSidebarBottomBtn") ||
+      e.target.closest("#jfEmptyResetBtn")
+    ) {
+      resetFinderSidebarFilters();
+      return;
+    }
+    if (e.target.closest("#jfLoadMoreBtn")) {
+      state.finder.visibleCount =
+        (state.finder.visibleCount || JOURNAL_FINDER_PAGE_SIZE) + JOURNAL_FINDER_PAGE_SIZE;
+      renderFinderResultsOnly();
+      return;
+    }
+    const detailBtn = e.target.closest("[data-jf-detail-id]");
+    if (detailBtn) {
+      openDetailModal(detailBtn.dataset.jfDetailId);
+    }
+  });
 
   // Delegated listeners for Conferences tab (preserves search input focus)
   els.conferencesTabPanel?.addEventListener("input", (e) => {
@@ -1180,20 +1303,213 @@ async function ensureConferencesLoaded() {
   }
 }
 
-async function switchMainTab(tabName) {
-  const isConferences = tabName === "conferences";
-  state.activeTab = isConferences ? "conferences" : "journals";
+function syncFinderInputsFromDom() {
+  const t = document.getElementById("jfTitleInput");
+  const a = document.getElementById("jfAbstractInput");
+  const k = document.getElementById("jfKeywordsInput");
+  const f = document.getElementById("jfFieldSelect");
+  if (t) state.finder.input.title = t.value;
+  if (a) state.finder.input.abstract = a.value;
+  if (k) state.finder.input.keywords = k.value;
+  if (f) state.finder.input.field = f.value;
+}
 
-  els.tabJournalsBtn?.classList.toggle("is-active", !isConferences);
-  els.tabJournalsBtn?.setAttribute("aria-selected", isConferences ? "false" : "true");
+function syncFinderCatalogStatusBadge(loadedCount, totalCount) {
+  const badge = document.getElementById("jfCatalogStatusBadge");
+  if (!badge) return;
+  const expected = Number(totalCount || state.meta?.stats?.total_journals || 78137);
+  if (loadedCount > 0 && loadedCount < expected) {
+    badge.textContent = `Memuat katalog dosen: ${loadedCount.toLocaleString("id-ID")} / ${expected.toLocaleString("id-ID")} jurnal...`;
+  } else {
+    badge.textContent = `Terhubung ke katalog penuh ${Math.max(loadedCount, expected).toLocaleString("id-ID")} jurnal LYRA`;
+  }
+}
+
+function renderFinderPanelFull() {
+  if (!els.finderTabPanel) return;
+  if (!state.isLecturerMode) {
+    els.finderTabPanel.innerHTML = renderFinderAuthGateHtml();
+    return;
+  }
+  const totalExpected = state.meta?.stats?.total_journals || 78137;
+  els.finderTabPanel.innerHTML = renderJournalFinderWorkspaceHtml(state.finder, {
+    catalogLoadedCount: state.allItems.length,
+    catalogTotalExpected: totalExpected,
+  });
+}
+
+function renderFinderResultsOnly() {
+  if (!state.isLecturerMode) {
+    renderFinderPanelFull();
+    return;
+  }
+  const mount = document.getElementById("jfResultsMount");
+  if (!mount) {
+    renderFinderPanelFull();
+    return;
+  }
+  mount.innerHTML = renderFinderResultsColumnHtml(state.finder);
+}
+
+function applyFinderFiltersAndSort({ resetVisible = false } = {}) {
+  if (resetVisible) {
+    state.finder.visibleCount = JOURNAL_FINDER_PAGE_SIZE;
+  }
+  state.finder.filteredResults = filterAndSortFinderResults(
+    state.finder.rawResults,
+    state.finder.filters,
+    state.finder.sortBy
+  );
+  renderFinderResultsOnly();
+}
+
+function resetFinderSidebarFilters() {
+  state.finder.filters = {
+    accessDiamond: true,
+    accessPaidOa: true,
+    accessSubscription: true,
+    hideDiscontinued: true,
+    tiers: [],
+    maxApcIdr: "all",
+    maxReviewWeeks: "all",
+    publisherQuery: "",
+    language: "all",
+  };
+  state.finder.sortBy = "match_desc";
+
+  const setCheck = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.checked = val;
+  };
+  setCheck("jfFilterDiamond", true);
+  setCheck("jfFilterPaidOa", true);
+  setCheck("jfFilterSubscription", true);
+  setCheck("jfFilterHideDisc", true);
+  els.finderTabPanel?.querySelectorAll("[data-jf-tier]").forEach((cb) => {
+    cb.checked = false;
+  });
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  };
+  setVal("jfMaxApcSelect", "all");
+  setVal("jfMaxReviewSelect", "all");
+  setVal("jfPublisherInput", "");
+  setVal("jfLanguageSelect", "all");
+
+  applyFinderFiltersAndSort({ resetVisible: true });
+}
+
+function resetFinderFormAndResults() {
+  state.finderAbort?.abort();
+  state.finderAbort = null;
+  const keepFilters = state.finder.filters;
+  const keepSort = state.finder.sortBy;
+  state.finder = createDefaultFinderState();
+  state.finder.filters = keepFilters;
+  state.finder.sortBy = keepSort;
+  renderFinderPanelFull();
+  document.getElementById("jfTitleInput")?.focus();
+}
+
+function loadFinderDemo(demoKey) {
+  if (!state.isLecturerMode) {
+    openLoginModal();
+    return;
+  }
+  const demo = JOURNAL_FINDER_DEMOS[demoKey];
+  if (!demo) return;
+  state.finder.input = { ...demo };
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  };
+  setVal("jfTitleInput", demo.title);
+  setVal("jfAbstractInput", demo.abstract);
+  setVal("jfKeywordsInput", demo.keywords);
+  setVal("jfFieldSelect", demo.field);
+  const wcEl = document.getElementById("jfWordCount");
+  if (wcEl) {
+    wcEl.textContent = `${countWords(demo.abstract).toLocaleString("id-ID")} kata • Mendukung Bahasa Indonesia & Inggris`;
+  }
+  runFinderSearch();
+}
+
+async function runFinderSearch() {
+  if (!state.isLecturerMode) {
+    renderFinderPanelFull();
+    return;
+  }
+  state.finderAbort?.abort();
+  const controller = new AbortController();
+  state.finderAbort = controller;
+
+  state.finder.loading = true;
+  state.finder.error = null;
+  state.finder.hasSearched = true;
+  state.finder.visibleCount = JOURNAL_FINDER_PAGE_SIZE;
+  renderFinderResultsOnly();
+
+  const submitBtn = document.getElementById("jfSubmitBtn");
+  if (submitBtn) submitBtn.disabled = true;
+
+  try {
+    const res = await executeJournalFinderSearch({
+      isLecturerMode: state.isLecturerMode,
+      journals: state.allItems,
+      input: state.finder.input,
+      signal: controller.signal,
+    });
+    if (controller.signal.aborted) return;
+
+    state.finder.loading = false;
+    if (!res.ok) {
+      state.finder.error = res.error;
+      state.finder.rawResults = [];
+      state.finder.filteredResults = [];
+      renderFinderResultsOnly();
+      return;
+    }
+
+    state.finder.sourceMode = res.sourceMode;
+    state.finder.totalWorksFetched = res.totalWorksFetched;
+    state.finder.extractedKeywords = res.extracted.coreKeywords;
+    state.finder.detectedLanguage = res.extracted.detectedLanguage;
+    state.finder.rawResults = res.rawResults;
+    applyFinderFiltersAndSort({ resetVisible: true });
+  } catch (err) {
+    if (err?.name === "AbortError") return;
+    state.finder.loading = false;
+    state.finder.error = err?.message || "Terjadi kesalahan saat mencocokkan jurnal.";
+    renderFinderResultsOnly();
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
+}
+
+async function switchMainTab(tabName) {
+  const validTab = tabName === "conferences" || tabName === "finder" ? tabName : "journals";
+  state.activeTab = validTab;
+
+  const isJournals = validTab === "journals";
+  const isConferences = validTab === "conferences";
+  const isFinder = validTab === "finder";
+
+  els.tabJournalsBtn?.classList.toggle("is-active", isJournals);
+  els.tabJournalsBtn?.setAttribute("aria-selected", isJournals ? "true" : "false");
   els.tabConferencesBtn?.classList.toggle("is-active", isConferences);
   els.tabConferencesBtn?.setAttribute("aria-selected", isConferences ? "true" : "false");
+  els.tabFinderBtn?.classList.toggle("is-active", isFinder);
+  els.tabFinderBtn?.setAttribute("aria-selected", isFinder ? "true" : "false");
 
-  if (els.journalsTabPanel) els.journalsTabPanel.hidden = isConferences;
+  if (els.journalsTabPanel) els.journalsTabPanel.hidden = !isJournals;
   if (els.conferencesTabPanel) els.conferencesTabPanel.hidden = !isConferences;
+  if (els.finderTabPanel) els.finderTabPanel.hidden = !isFinder;
 
   if (isConferences) {
     await ensureConferencesLoaded();
+  } else if (isFinder) {
+    renderFinderPanelFull();
   }
 }
 
