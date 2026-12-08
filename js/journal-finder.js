@@ -1043,14 +1043,17 @@ export function renderFinderAuthGateHtml() {
     <section class="jf-gate-card" aria-labelledby="jfGateTitle">
       <div class="jf-gate-badge">
         ${ICON_LOCK}
-        <span>Fitur Khusus Dosen — Terintegrasi SSO ASTRA</span>
+        <span>Fitur Khusus Dosen — Beta Version (Uji Coba)</span>
       </div>
-      <h2 id="jfGateTitle" class="jf-gate-title">LYRA Smart Journal Finder (Berbasis Judul &amp; Abstrak)</h2>
+      <h2 id="jfGateTitle" class="jf-gate-title">LYRA Smart Journal Finder (Berbasis Judul &amp; Abstrak) <span class="jf-beta-pill">Beta Version</span></h2>
       <p class="jf-gate-desc">
         Temukan jurnal tujuan publikasi yang paling relevan dengan naskah Anda menggunakan pencocokan hibrida
         <strong>OpenAlex Live + Katalog Penuh 78.137 Jurnal LYRA</strong> (Scopus Q1–Q4, SINTA 1–6, &amp; DOAJ)
         lengkap dengan estimasi biaya APC jujur, waktu review, dan pengaman otomatis <em>Scopus Discontinued</em>.
       </p>
+      <div class="jf-beta-notice" role="note">
+        <strong>Catatan Versi Beta (Trial):</strong> Fitur pencari jurnal berbasis abstrak ini masih dalam tahap uji coba sementara dan penyempurnaan. Gunakan hasil rekomendasi sebagai referensi awal serta tetap verifikasi ruang lingkup (<em>Aims &amp; Scope</em>), indeksasi, dan biaya pada situs resmi jurnal tujuan.
+      </div>
       <ul class="jf-gate-list">
         <li>${ICON_CHECK_SHIELD}<span>Mendukung abstrak <strong>Bahasa Indonesia &amp; Bahasa Inggris</strong> dengan kamus padanan istilah akademik FTD &amp; FEB/Pascasarjana.</span></li>
         <li>${ICON_FILE_TEXT}<span>Menampilkan artikel pembanding nyata (2021–2026) beserta tautan DOI/OpenAlex dan estimasi bulan terbit resmi.</span></li>
@@ -1327,10 +1330,14 @@ export function renderJournalFinderWorkspaceHtml(finderState, { catalogLoadedCou
     <section class="jf-hero-panel" aria-labelledby="jfHeroHeading">
       <div class="jf-hero-head">
         <div>
-          <h2 id="jfHeroHeading" class="jf-hero-title">${ICON_SPARK}<span>Smart Journal Finder (Berbasis Judul &amp; Abstrak)</span></h2>
+          <h2 id="jfHeroHeading" class="jf-hero-title">${ICON_SPARK}<span>Smart Journal Finder (Berbasis Judul &amp; Abstrak)</span> <span class="jf-beta-pill">Beta Version</span></h2>
           <p class="jf-hero-sub">Cocokkan naskah Anda dengan jurnal Scopus Q1–Q4, SINTA 1–6, dan DOAJ lintas penerbit dunia dalam satu pencarian.</p>
         </div>
         <span id="jfCatalogStatusBadge" class="jf-catalog-badge">${escapeHtml(catalogReadyNote)}</span>
+      </div>
+
+      <div class="jf-beta-notice" role="note">
+        <strong>Versi Beta (Uji Coba Sementara):</strong> Fitur rekomendasi jurnal berbasis abstrak ini masih dalam tahap trial dan evaluasi berkala oleh LP2M. Hasil kecocokan bersifat referensi awal—tetap verifikasi kesesuaian <em>Aims &amp; Scope</em>, status indeksasi, serta ketentuan APC di laman resmi jurnal sebelum mengirim naskah.
       </div>
 
       <form id="jfSearchForm" class="jf-form" novalidate>
