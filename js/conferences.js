@@ -16,6 +16,10 @@ const ICON_INBOX =
   '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>';
 const ICON_EXTERNAL =
   '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+const ICON_CHEVRON_LEFT =
+  '<svg class="icon-svg icon-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
+const ICON_CHEVRON_RIGHT =
+  '<svg class="icon-svg icon-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
 
 function escapeHtml(value) {
   if (value === null || value === undefined) return "";
@@ -277,7 +281,7 @@ function renderPaginationHtml(current, totalPages) {
   if (totalPages <= 1) return "";
   const buttons = [];
   buttons.push(
-    `<button type="button" class="page-btn cfp-page-btn" data-cfp-page="${current - 1}" ${current <= 1 ? "disabled" : ""}>← Sebelumnya</button>`
+    `<button type="button" class="page-btn cfp-page-btn" data-cfp-page="${current - 1}" ${current <= 1 ? "disabled" : ""}>${ICON_CHEVRON_LEFT}<span>Sebelumnya</span></button>`
   );
   const windowPages = new Set([1, totalPages, current - 1, current, current + 1].filter((p) => p >= 1 && p <= totalPages));
   const sorted = Array.from(windowPages).sort((a, b) => a - b);
@@ -290,7 +294,7 @@ function renderPaginationHtml(current, totalPages) {
     prev = p;
   }
   buttons.push(
-    `<button type="button" class="page-btn cfp-page-btn" data-cfp-page="${current + 1}" ${current >= totalPages ? "disabled" : ""}>Berikutnya →</button>`
+    `<button type="button" class="page-btn cfp-page-btn" data-cfp-page="${current + 1}" ${current >= totalPages ? "disabled" : ""}><span>Berikutnya</span>${ICON_CHEVRON_RIGHT}</button>`
   );
   return buttons.join("");
 }
@@ -418,12 +422,12 @@ export function renderConferencesResultsHtml(state) {
               <span class="cfp-acronym">${escapeHtml(item.acronym || "CFP")}</span>
               <span class="cfp-sources">${sources.map((s) => escapeHtml(sourceLabel(s))).join(" + ")}</span>
             </div>
-            <h3 class="card-title">${escapeHtml(item.name || item.acronym)}</h3>
+            <h3 class="card-title journal-title">${escapeHtml(item.name || item.acronym)}</h3>
             <p class="card-org">${ICON_MAP_PIN}<span>${escapeHtml(item.location || "TBA")}</span></p>
             ${pubLineHtml}
-            <div class="card-metrics cfp-dates-box">
-              <span>Deadline: <strong>${escapeHtml(formatIsoDateId(item.submission_deadline))}</strong></span>
-              <span>Pelaksanaan: <strong>${escapeHtml(item.start_date ? formatIsoDateId(item.start_date) : item.when || "TBA")}</strong></span>
+            <div class="card-metrics card-metrics-2 cfp-dates-box">
+              <div class="card-metric"><span class="card-metric-label">Deadline</span><strong class="card-metric-val">${escapeHtml(formatIsoDateId(item.submission_deadline))}</strong></div>
+              <div class="card-metric"><span class="card-metric-label">Pelaksanaan</span><strong class="card-metric-val">${escapeHtml(item.start_date ? formatIsoDateId(item.start_date) : item.when || "TBA")}</strong></div>
             </div>
             ${topicsText}
             <div class="card-footer">
@@ -492,7 +496,7 @@ export function renderConferencesSection(state) {
           aria-label="Cari konferensi berdasarkan akronim, nama, lokasi, topik, atau penerbit"
           autocomplete="off"
         />
-        <button type="button" id="cfpClearSearchBtn" class="btn btn-secondary">Bersihkan</button>
+        <button type="button" id="cfpClearSearchBtn" class="btn btn-outline">Bersihkan</button>
       </div>
 
       <div class="filter-grid">
@@ -556,7 +560,7 @@ export function renderConferencesSection(state) {
 
       <div class="filter-footer">
         <span class="muted-note">Terbuka untuk Mahasiswa &amp; Dosen tanpa perlu login.</span>
-        <button type="button" id="cfpResetFiltersBtn" class="btn btn-secondary">Reset Filter</button>
+        <button type="button" id="cfpResetFiltersBtn" class="btn btn-outline btn-sm">Reset Filter</button>
       </div>
     </section>
 

@@ -5,45 +5,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LYRA — Direktori Jurnal &amp; Riset Terpadu | LP2M ITB Asia Malang</title>
   <link rel="icon" type="image/png" href="assets/lyra-favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="css/lyra.css" />
 </head>
 <body>
   <header class="lyra-header">
-    <div class="container">
-      <nav class="constellation-bar" aria-label="App Switcher Ekosistem ASTRA">
-        <span class="constellation-label">Ekosistem ASTRA</span>
-        <div class="constellation-links">
-          <a class="constellation-link" href="https://danangarbian.github.io/astra-lppm/" target="_blank" rel="noopener noreferrer" title="ASTRA — Akreditasi &amp; IKU">ASTRA</a>
-          <a class="constellation-link is-active" href="https://danangarbian.github.io/astra-lyra/" aria-current="page" title="LYRA — Direktori Jurnal &amp; CFP">LYRA</a>
-          <a class="constellation-link" href="https://danangarbian.github.io/astra-vega/" target="_blank" rel="noopener noreferrer" title="VEGA — Profil Peneliti &amp; Publikasi">VEGA</a>
-          <a class="constellation-link" href="https://danangarbian.github.io/astra-mira/" target="_blank" rel="noopener noreferrer" title="MIRA — Hibah Riset &amp; PkM">MIRA</a>
-        </div>
-      </nav>
-
-      <div class="header-top">
-        <div class="brand-wrap">
-          <img src="assets/lyra-emblem.png" alt="Logo LYRA" class="brand-emblem" width="56" height="56" />
-          <div>
-            <h1 class="brand-title">LYRA <span class="brand-tag">Ekosistem ASTRA</span></h1>
-            <p class="brand-sub">Library of Yearly Research &amp; Accredited-journals — LP2M ITB Asia Malang</p>
+    <div class="constellation-strip">
+      <div class="container">
+        <nav class="constellation-bar" aria-label="App Switcher Ekosistem ASTRA">
+          <span class="constellation-label">Ekosistem ASTRA</span>
+          <div class="constellation-links">
+            <a class="constellation-link" href="https://danangarbian.github.io/astra-lppm/" target="_blank" rel="noopener noreferrer" title="ASTRA — Akreditasi &amp; IKU">ASTRA</a>
+            <a class="constellation-link is-active" href="https://danangarbian.github.io/astra-lyra/" aria-current="page" title="LYRA — Direktori Jurnal &amp; CFP">LYRA</a>
+            <a class="constellation-link" href="https://danangarbian.github.io/astra-vega/" target="_blank" rel="noopener noreferrer" title="VEGA — Profil Peneliti &amp; Publikasi">VEGA</a>
+            <a class="constellation-link" href="https://danangarbian.github.io/astra-mira/" target="_blank" rel="noopener noreferrer" title="MIRA — Hibah Riset &amp; PkM">MIRA</a>
           </div>
-        </div>
-
-        <div id="authControls" class="auth-controls">
-          <span id="modeBadge" class="mode-pill mode-pill-public">Mode Terbuka Mahasiswa (SINTA 3 &amp; SINTA 4)</span>
-          <div id="lecturerIdentity" class="lecturer-identity" hidden>
-            <strong id="lecturerName"></strong>
-            <span id="lecturerMeta"></span>
-          </div>
-          <button type="button" id="openLoginBtn" class="btn btn-gold">
-            <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <span>Login Dosen (SSO ASTRA)</span>
-          </button>
-          <button type="button" id="logoutBtn" class="btn btn-outline-light" hidden>Keluar</button>
-        </div>
+        </nav>
       </div>
+    </div>
 
-      <div id="heroStats" class="hero-stats" aria-live="polite"></div>
+    <div class="masthead-body">
+      <div class="container">
+        <div class="header-top">
+          <div class="brand-wrap">
+            <img src="assets/lyra-emblem.png" alt="Logo LYRA" class="brand-emblem" width="48" height="48" />
+            <div>
+              <h1 class="brand-title">LYRA <span class="brand-tag">Ekosistem ASTRA</span></h1>
+              <p class="brand-sub">Direktori Jurnal &amp; Riset Terpadu · LP2M ITB Asia Malang</p>
+            </div>
+          </div>
+
+          <div id="authControls" class="auth-controls">
+            <span id="modeBadge" class="mode-pill mode-pill-public">Mode Terbuka Mahasiswa (SINTA 3 &amp; SINTA 4)</span>
+            <div id="lecturerIdentity" class="lecturer-identity" hidden>
+              <strong id="lecturerName"></strong>
+              <span id="lecturerMeta"></span>
+            </div>
+            <button type="button" id="openLoginBtn" class="btn btn-primary">
+              <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Login Dosen (SSO ASTRA)</span>
+            </button>
+            <button type="button" id="logoutBtn" class="btn btn-outline" hidden>Keluar</button>
+          </div>
+        </div>
+
+        <div id="heroStats" class="hero-stats" aria-live="polite"></div>
+      </div>
     </div>
   </header>
 
@@ -105,7 +117,7 @@
             aria-label="Cari judul jurnal, ISSN, penerbit, afiliasi, atau bidang ilmu"
             autocomplete="off"
           />
-          <button type="button" id="clearSearchBtn" class="btn btn-secondary">Bersihkan</button>
+          <button type="button" id="clearSearchBtn" class="btn btn-outline">Bersihkan</button>
         </div>
 
         <div class="quick-filter-bar" aria-label="Filter Cepat Status Jurnal">
@@ -218,7 +230,7 @@
 
         <div class="filter-footer">
           <p id="resultSummary" class="result-summary" aria-live="polite">Memuat katalog...</p>
-          <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Reset Filter</button>
+          <button type="button" id="resetFiltersBtn" class="btn btn-outline btn-sm">Reset Filter</button>
         </div>
       </section>
 
@@ -278,10 +290,10 @@
           </div>
         </div>
         <div id="loginErrorBox" class="login-error" role="alert" hidden></div>
-        <button type="submit" id="loginSubmitBtn" class="btn btn-gold btn-block">Masuk ke Katalog Dosen</button>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-block">Masuk ke Katalog Dosen</button>
       </form>
 
-      <p class="sso-note">Penggantian kata sandi akun dosen dikelola terpusat melalui NOVA / SSO ASTRA.</p>
+      <p class="sso-note">Penggantian kata sandi akun dosen dikelola terpusat melalui MIRA / SSO ASTRA.</p>
     </div>
   </div>
 

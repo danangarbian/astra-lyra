@@ -1060,7 +1060,7 @@ export function renderFinderAuthGateHtml() {
         <li>${ICON_LOCK}<span>Akses katalog penuh Scopus Q1–Q4 &amp; SINTA 1–2 dilindungi autentikasi dosen ITB Asia Malang (NIDN / NUPTK).</span></li>
       </ul>
       <div class="jf-gate-actions">
-        <button type="button" id="finderGateLoginBtn" class="btn btn-gold">
+        <button type="button" id="finderGateLoginBtn" class="btn btn-primary">
           ${ICON_LOCK}
           <span>Masuk sebagai Dosen (SSO ASTRA)</span>
         </button>

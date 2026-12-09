@@ -47,6 +47,10 @@ const ICON_CALENDAR =
   '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
 const ICON_EXTERNAL =
   '<svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+const ICON_CHEVRON_RIGHT =
+  '<svg class="icon-svg icon-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+const ICON_CHEVRON_LEFT =
+  '<svg class="icon-svg icon-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
 
 export function escapeHtml(value) {
   if (value === null || value === undefined) return "";
@@ -388,8 +392,8 @@ function renderCatalogView() {
           <p class="empty-title">0 jurnal berstatus Scopus Discontinued di katalog publik SINTA 3–4</p>
           <p class="empty-desc">Seluruh ${publicTotal} jurnal pada mode terbuka SINTA 3 &amp; 4 tidak tercatat dalam daftar Scopus Discontinued. Masuk sebagai Dosen (SSO ASTRA) untuk memeriksa daftar lengkap 1.194 jurnal Scopus Discontinued.</p>
           <div class="empty-actions">
-            <button type="button" class="btn btn-secondary" data-action="reset-journal-filters">Reset Filter</button>
-            <button type="button" class="btn btn-gold" data-action="open-login">Login Dosen (SSO ASTRA)</button>
+            <button type="button" class="btn btn-outline" data-action="reset-journal-filters">Reset Filter</button>
+            <button type="button" class="btn btn-primary" data-action="open-login">Login Dosen (SSO ASTRA)</button>
           </div>
         </div>
       `;
@@ -399,7 +403,7 @@ function renderCatalogView() {
           <p class="empty-title">Tidak ditemukan jurnal yang cocok</p>
           <p class="empty-desc">Coba ubah kata kunci pencarian, hapus sebagian filter, atau periksa ejaan ISSN.</p>
           <div class="empty-actions">
-            <button type="button" class="btn btn-secondary" data-action="reset-journal-filters">Reset Filter</button>
+            <button type="button" class="btn btn-outline" data-action="reset-journal-filters">Reset Filter</button>
           </div>
         </div>
       `;
@@ -419,28 +423,28 @@ function renderCatalogView() {
       const revLabel = j.review_weeks != null ? `${fmtNum(j.review_weeks)} mgg` : "—";
       const metricsMini = state.isLecturerMode
         ? `
-          <div class="card-metrics">
-            <span>SJR: <strong>${fmtNum(j.sjr, 3)}</strong></span>
-            <span>CiteScore: <strong>${fmtNum(j.citescore, 1)}</strong></span>
-            <span>Review: <strong>${escapeHtml(revLabel)}</strong></span>
+          <div class="card-metrics card-metrics-3">
+            <div class="card-metric"><span class="card-metric-label">SJR</span><strong class="card-metric-val">${fmtNum(j.sjr, 3)}</strong></div>
+            <div class="card-metric"><span class="card-metric-label">CiteScore</span><strong class="card-metric-val">${fmtNum(j.citescore, 1)}</strong></div>
+            <div class="card-metric"><span class="card-metric-label">Review</span><strong class="card-metric-val">${escapeHtml(revLabel)}</strong></div>
           </div>`
         : `
-          <div class="card-metrics">
-            <span>APC: <strong>${escapeHtml(apcLabel)}</strong></span>
-            <span>Review: <strong>${escapeHtml(revLabel)}</strong></span>
+          <div class="card-metrics card-metrics-2">
+            <div class="card-metric"><span class="card-metric-label">APC</span><strong class="card-metric-val">${escapeHtml(apcLabel)}</strong></div>
+            <div class="card-metric"><span class="card-metric-label">Review</span><strong class="card-metric-val">${escapeHtml(revLabel)}</strong></div>
           </div>`;
 
       return `
         <article class="journal-card ${j._isDisc ? "journal-card-discontinued" : ""}" data-journal-id="${escapeHtml(String(j.id))}" tabindex="0" role="button" aria-label="Lihat detail ${escapeHtml(j.title)}">
           <div class="card-badges">${buildBadgesHtml(j, { maxBadges: 3 })}</div>
-          <h3 class="card-title">${escapeHtml(j.title)}</h3>
+          <h3 class="card-title journal-title">${escapeHtml(j.title)}</h3>
           <p class="card-org">${escapeHtml(publisherOrInst)}</p>
           <p class="card-meta">${escapeHtml(issns || "ISSN tidak tercantum")}</p>
           <p class="card-subject" title="${escapeHtml(subj)}">${escapeHtml(subj)}</p>
           ${metricsMini}
           <div class="card-footer">
             <span class="card-apc">${state.isLecturerMode ? `APC: ${escapeHtml(apcLabel)}` : escapeHtml(j.country || "Indonesia")}</span>
-            <span class="card-cta">Detail & Timeline →</span>
+            <span class="card-cta"><span>Lihat Detail</span>${ICON_CHEVRON_RIGHT}</span>
           </div>
         </article>
       `;
@@ -456,7 +460,7 @@ function renderPagination(current, totalPages) {
     return;
   }
   const buttons = [];
-  buttons.push(`<button type="button" class="page-btn" data-page="${current - 1}" ${current <= 1 ? "disabled" : ""}>← Sebelumnya</button>`);
+  buttons.push(`<button type="button" class="page-btn" data-page="${current - 1}" ${current <= 1 ? "disabled" : ""}>${ICON_CHEVRON_LEFT}<span>Sebelumnya</span></button>`);
 
   const windowPages = new Set([1, totalPages, current - 1, current, current + 1].filter((p) => p >= 1 && p <= totalPages));
   const sorted = Array.from(windowPages).sort((a, b) => a - b);
@@ -469,7 +473,7 @@ function renderPagination(current, totalPages) {
     prev = p;
   }
 
-  buttons.push(`<button type="button" class="page-btn" data-page="${current + 1}" ${current >= totalPages ? "disabled" : ""}>Berikutnya →</button>`);
+  buttons.push(`<button type="button" class="page-btn" data-page="${current + 1}" ${current >= totalPages ? "disabled" : ""}><span>Berikutnya</span>${ICON_CHEVRON_RIGHT}</button>`);
   els.paginationBar.innerHTML = buttons.join("");
 }
 
